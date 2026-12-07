@@ -78,11 +78,14 @@ class generate_banner_image extends external_api {
      * Generate and store a banner image for the course.
      *
      * @param int $courseid Id of the course.
+     * @param string $extraprompt Extra wording the teacher added to the image prompt.
+     * @param int $sectionid course_sections.id for a section banner, or 0 for the course banner.
      * @return array The URL of the stored image and the credits it cost.
      */
     public static function execute(int $courseid, string $extraprompt = '', int $sectionid = 0): array {
         global $CFG, $USER;
-        // course_get_format() lives in course/lib.php, which web service requests do not load.
+        // The course_get_format() function lives in course/lib.php,
+        // which web service requests do not load.
         require_once($CFG->dirroot . '/course/lib.php');
 
         $params = self::validate_parameters(self::execute_parameters(), [

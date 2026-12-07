@@ -1356,7 +1356,7 @@ const copyAnswer = (button) => {
     const content = bubble && bubble.querySelector('.aicourse-ai-message-content');
     const text = (bubble && rawText.get(bubble)) || (content ? content.innerText : '');
     const label = button.querySelector('.aicourse-ai-copy-text');
-    const done = () => {
+    const showCopied = () => {
         button.classList.add('is-copied');
         if (label) {
             label.textContent = strings.copied;
@@ -1369,7 +1369,7 @@ const copyAnswer = (button) => {
         }, 1800);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(() => null);
+        navigator.clipboard.writeText(text).then(showCopied).catch(() => null);
         return;
     }
     const scratch = document.createElement('textarea');
@@ -1381,13 +1381,74 @@ const copyAnswer = (button) => {
     scratch.select();
     try {
         if (document.execCommand('copy')) {
-            done();
+            showCopied();
         }
     } catch (error) {
         // Clipboard unavailable; nothing else to do.
     }
     scratch.remove();
     button.focus();
+};
+
+/**
+ * Handle a click on the controls inside an answer: quick prompts, quiz options and hints,
+ * follow-up questions, copy and rating buttons.
+ *
+ * @param {Event} event The click event.
+ * @param {Element} target The clicked element.
+ * @returns {void}
+ */
+const handleAnswerClick = (event, target) => {
+    const quickTarget = target.closest(SELECTORS.quickbtn);
+    if (quickTarget) {
+        event.preventDefault();
+        const key = quickTarget.getAttribute('data-prompt');
+        const prompt = key ? strings['prompt' + key] : '';
+        if (prompt) {
+            // A function replacement, so "$&" or "$1" in an activity name is not interpreted.
+            const activity = config.activityname || strings.thisactivity;
+            sendText(prompt.replace('{activity}', () => activity));
+        }
+        return;
+    }
+
+    const optionTarget = target.closest(SELECTORS.quizoption);
+    if (optionTarget) {
+        event.preventDefault();
+        answerQuiz(optionTarget);
+        return;
+    }
+
+    const hintTarget = target.closest(SELECTORS.quizhint);
+    if (hintTarget) {
+        event.preventDefault();
+        const hint = hintTarget.parentNode.querySelector('.aicourse-ai-quiz-hint');
+        const open = hintTarget.getAttribute('aria-expanded') === 'true';
+        hintTarget.setAttribute('aria-expanded', open ? 'false' : 'true');
+        if (hint) {
+            hint.hidden = open;
+        }
+        return;
+    }
+
+    const followTarget = target.closest(SELECTORS.followup);
+    if (followTarget) {
+        event.preventDefault();
+        sendText(followTarget.getAttribute('data-followup'));
+        return;
+    }
+
+    const copyTarget = target.closest(SELECTORS.copybtn);
+    if (copyTarget) {
+        event.preventDefault();
+        copyAnswer(copyTarget);
+        return;
+    }
+
+    const rateTarget = target.closest(SELECTORS.ratebtn);
+    if (rateTarget) {
+        rateChat(rateTarget);
+    }
 };
 
 /**
@@ -1444,56 +1505,7 @@ const handleClick = (event) => {
         return;
     }
 
-    const quickTarget = target.closest(SELECTORS.quickbtn);
-    if (quickTarget) {
-        event.preventDefault();
-        const key = quickTarget.getAttribute('data-prompt');
-        const prompt = key ? strings['prompt' + key] : '';
-        if (prompt) {
-            // A function replacement, so "$&" or "$1" in an activity name is not interpreted.
-            const activity = config.activityname || strings.thisactivity;
-            sendText(prompt.replace('{activity}', () => activity));
-        }
-        return;
-    }
-
-    const optionTarget = target.closest(SELECTORS.quizoption);
-    if (optionTarget) {
-        event.preventDefault();
-        answerQuiz(optionTarget);
-        return;
-    }
-
-    const hintTarget = target.closest(SELECTORS.quizhint);
-    if (hintTarget) {
-        event.preventDefault();
-        const hint = hintTarget.parentNode.querySelector('.aicourse-ai-quiz-hint');
-        const open = hintTarget.getAttribute('aria-expanded') === 'true';
-        hintTarget.setAttribute('aria-expanded', open ? 'false' : 'true');
-        if (hint) {
-            hint.hidden = open;
-        }
-        return;
-    }
-
-    const followTarget = target.closest(SELECTORS.followup);
-    if (followTarget) {
-        event.preventDefault();
-        sendText(followTarget.getAttribute('data-followup'));
-        return;
-    }
-
-    const copyTarget = target.closest(SELECTORS.copybtn);
-    if (copyTarget) {
-        event.preventDefault();
-        copyAnswer(copyTarget);
-        return;
-    }
-
-    const rateTarget = target.closest(SELECTORS.ratebtn);
-    if (rateTarget) {
-        rateChat(rateTarget);
-    }
+    handleAnswerClick(event, target);
 };
 
 /**

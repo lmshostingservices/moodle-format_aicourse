@@ -80,7 +80,8 @@ class generate_card_image extends generate_banner_image {
      */
     public static function execute($courseid, $targettype = '', $targetid = 0, $prompt = ''): array {
         global $CFG, $USER;
-        // course_get_format() lives in course/lib.php, which web service requests do not load.
+        // The course_get_format() function lives in course/lib.php,
+        // which web service requests do not load.
         require_once($CFG->dirroot . '/course/lib.php');
 
         $params = self::validate_parameters(self::execute_parameters(), [

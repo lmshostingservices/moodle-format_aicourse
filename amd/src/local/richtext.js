@@ -273,6 +273,59 @@ export const plain = (text) => String(text || '')
     .trim();
 
 /**
+ * The options of a quiz object, as trimmed, non-empty strings.
+ *
+ * @param {Object} raw Parsed JSON.
+ * @returns {Array} Option texts.
+ */
+const quizOptions = (raw) => {
+    let options = raw.options || raw.choices || raw.answers || [];
+    if (!Array.isArray(options)) {
+        // A keyed object ({"A": "...", "B": "..."}) is usable; a string or a number is not.
+        options = options && typeof options === 'object'
+            ? Object.keys(options).sort().map((key) => options[key])
+            : [];
+    }
+    return options.map((option) => {
+        const text = typeof option === 'object' && option !== null
+            ? (option.text || option.label || option.value || '')
+            : option;
+        // Drop a leading "A) " the model may have added itself.
+        return String(text).replace(/^\s*\(?[A-Ha-h][).:]\s+/, '').trim();
+    }).filter((text) => text !== '');
+};
+
+/**
+ * The index of the correct option of a quiz object, given as an index, a letter or the option text.
+ *
+ * @param {Object} raw Parsed JSON.
+ * @param {Array} options Option texts.
+ * @returns {Number} The index, or -1 when there is no usable answer.
+ */
+const quizAnswer = (raw, options) => {
+    let answer = raw.correctIndex;
+    if (raw.answer !== undefined) {
+        answer = raw.answer;
+    } else if (raw.correct !== undefined) {
+        answer = raw.correct;
+    }
+    if (typeof answer === 'string') {
+        const trimmed = answer.trim();
+        if (/^[A-Ha-h]$/.test(trimmed)) {
+            answer = LETTERS.indexOf(trimmed.toUpperCase());
+        } else if (/^\d+$/.test(trimmed)) {
+            answer = parseInt(trimmed, 10);
+        } else {
+            answer = options.findIndex((option) => option.toLowerCase() === trimmed.toLowerCase());
+        }
+    }
+    if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) {
+        return -1;
+    }
+    return answer;
+};
+
+/**
  * Normalise a quiz object from whatever shape the model produced.
  *
  * @param {Object} raw Parsed JSON.
@@ -286,41 +339,14 @@ const normaliseQuiz = (raw) => {
     if (typeof raw.question === 'object' && raw.question !== null) {
         return null;
     }
-    let options = raw.options || raw.choices || raw.answers || [];
-    if (!Array.isArray(options)) {
-        // A keyed object ({"A": "...", "B": "..."}) is usable; a string or a number is not.
-        options = options && typeof options === 'object'
-            ? Object.keys(options).sort().map((key) => options[key])
-            : [];
-    }
-    options = options.map((option) => {
-        const text = typeof option === 'object' && option !== null
-            ? (option.text || option.label || option.value || '')
-            : option;
-        // Drop a leading "A) " the model may have added itself.
-        return String(text).replace(/^\s*\(?[A-Ha-h][).:]\s+/, '').trim();
-    }).filter((text) => text !== '');
+    const options = quizOptions(raw);
     if (!question || options.length < 2 || options.length > MAX_OPTIONS) {
         return null;
-    }
-    let answer = raw.answer !== undefined ? raw.answer : (raw.correct !== undefined ? raw.correct : raw.correctIndex);
-    if (typeof answer === 'string') {
-        const trimmed = answer.trim();
-        if (/^[A-Ha-h]$/.test(trimmed)) {
-            answer = LETTERS.indexOf(trimmed.toUpperCase());
-        } else if (/^\d+$/.test(trimmed)) {
-            answer = parseInt(trimmed, 10);
-        } else {
-            answer = options.findIndex((option) => option.toLowerCase() === trimmed.toLowerCase());
-        }
-    }
-    if (!Number.isInteger(answer) || answer < 0 || answer >= options.length) {
-        answer = -1;
     }
     return {
         question: question,
         options: options,
-        answer: answer,
+        answer: quizAnswer(raw, options),
         explanation: String(raw.explanation || raw.rationale || raw.feedback || '').trim(),
         hint: String(raw.hint || '').trim(),
     };
@@ -402,262 +428,398 @@ const completeObjects = (body) => {
 };
 
 /**
+ * Whether a line is blank (or past the end of the input).
+ *
+ * @param {String|undefined} line The line.
+ * @returns {Boolean}
+ */
+const isBlank = (line) => line === undefined || /^\s*$/.test(line);
+
+/**
+ * Whether a line starts a new block (so it ends a paragraph, list item or explanation).
+ *
+ * @param {String} line The line.
+ * @param {String|undefined} next The line after it.
+ * @returns {Boolean}
+ */
+const startsBlock = (line, next) => FENCE.test(line) || HEADING.test(line) || RULE.test(line)
+    || /^\s*>/.test(line) || LISTITEM.test(line) || OPTION.test(line)
+    || (line.indexOf('|') !== -1 && next !== undefined && TABLEDELIM.test(next));
+
+/**
+ * Fenced code, including fenced "quiz".
+ *
+ * @param {Object} state Parser state: {lines, i, blocks}.
+ * @returns {Boolean} True when the line at state.i was consumed.
+ */
+const parseFence = (state) => {
+    const lines = state.lines;
+    const fence = FENCE.exec(lines[state.i]);
+    if (!fence) {
+        return false;
+    }
+    const marker = fence[1];
+    const lang = (fence[2] || '').toLowerCase();
+    const body = [];
+    state.i++;
+    while (state.i < lines.length && !(lines[state.i].trim().indexOf(marker) === 0 && FENCE.test(lines[state.i]))) {
+        body.push(lines[state.i]);
+        state.i++;
+    }
+    state.i++;
+    const text = body.join('\n');
+    const looksLikeQuiz = /"options"\s*:/.test(text) && /"question"\s*:/.test(text);
+    // An untagged or "json" block only counts when the answer is about a quiz: an ICT unit
+    // teaching JSON may well show objects with "question" and "options" keys.
+    if (lang === 'quiz' || lang === 'mcq' || ((lang === 'json' || lang === '') && looksLikeQuiz && quizcue)) {
+        const quizzes = parseQuizBlock(text);
+        quizzes.forEach((quiz) => state.blocks.push({type: 'quiz', quiz: quiz}));
+        if (quizzes.incomplete) {
+            // Never show a learner raw, broken JSON.
+            state.blocks.push({type: 'notice'});
+            return true;
+        }
+        if (quizzes.length) {
+            return true;
+        }
+    }
+    state.blocks.push({type: 'code', lang: lang, text: text});
+    return true;
+};
+
+/**
+ * A "#" heading.
+ *
+ * @param {Object} state Parser state: {lines, i, blocks}.
+ * @returns {Boolean} True when the line at state.i was consumed.
+ */
+const parseHeading = (state) => {
+    const heading = HEADING.exec(state.lines[state.i]);
+    if (!heading) {
+        return false;
+    }
+    state.blocks.push({type: 'heading', level: heading[1].length, text: heading[2]});
+    state.i++;
+    return true;
+};
+
+/**
+ * A horizontal rule.
+ *
+ * @param {Object} state Parser state: {lines, i, blocks}.
+ * @returns {Boolean} True when the line at state.i was consumed.
+ */
+const parseRule = (state) => {
+    if (!RULE.test(state.lines[state.i])) {
+        return false;
+    }
+    state.blocks.push({type: 'rule'});
+    state.i++;
+    return true;
+};
+
+/**
+ * A "> " block quote.
+ *
+ * @param {Object} state Parser state: {lines, i, blocks}.
+ * @returns {Boolean} True when the line at state.i was consumed.
+ */
+const parseQuote = (state) => {
+    const lines = state.lines;
+    if (!/^\s*>/.test(lines[state.i])) {
+        return false;
+    }
+    const body = [];
+    while (state.i < lines.length && /^\s*>/.test(lines[state.i])) {
+        body.push(lines[state.i].replace(/^\s*>\s?/, ''));
+        state.i++;
+    }
+    state.blocks.push({type: 'quote', lines: body});
+    return true;
+};
+
+/**
+ * A pipe table (header row followed by a delimiter row).
+ *
+ * @param {Object} state Parser state: {lines, i, blocks}.
+ * @returns {Boolean} True when the line at state.i was consumed.
+ */
+const parseTable = (state) => {
+    const lines = state.lines;
+    const line = lines[state.i];
+    if (line.indexOf('|') === -1 || !TABLEDELIM.test(lines[state.i + 1] || '')) {
+        return false;
+    }
+    const split = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+    const head = split(line);
+    const rows = [];
+    state.i += 2;
+    while (state.i < lines.length && lines[state.i].indexOf('|') !== -1 && !isBlank(lines[state.i])) {
+        rows.push(split(lines[state.i]));
+        state.i++;
+    }
+    state.blocks.push({type: 'table', head: head, rows: rows});
+    return true;
+};
+
+/**
+ * Collect plain-text options A) .. B) .. in sequence, blank lines allowed between.
+ *
+ * @param {Array} lines Source lines.
+ * @param {Number} i Index of the "A)" line.
+ * @returns {Object} {options: Array of option texts, end: index of the first line after them}.
+ */
+const collectOptions = (lines, i) => {
+    const options = [];
+    let j = i;
+    while (j < lines.length && options.length < MAX_OPTIONS) {
+        if (isBlank(lines[j])) {
+            j++;
+            continue;
+        }
+        const option = OPTION.exec(lines[j]);
+        if (!option || option[1].toUpperCase() !== LETTERS[options.length]) {
+            break;
+        }
+        options.push(option[2].replace(/\s*(\*\*)?\s*$/, ''));
+        j++;
+    }
+    return {options: options, end: j};
+};
+
+/**
+ * Read the answer line ("Answer: B") and explanation that may follow a set of options.
+ *
+ * @param {Array} lines Source lines.
+ * @param {Number} start Index of the first line after the options.
+ * @returns {Object} {answer (index or -1), explain: Array, answerline, explainline, end}.
+ */
+const readAnswerKey = (lines, start) => {
+    let answer = -1;
+    const explain = [];
+    let k = start;
+    const skipBlank = () => {
+        while (k < lines.length && isBlank(lines[k])) {
+            k++;
+        }
+    };
+    skipBlank();
+    const answerline = ANSWERLINE.exec(lines[k] || '');
+    let restofline = '';
+    if (answerline) {
+        answer = LETTERS.indexOf(answerline[1].toUpperCase());
+        // "Answer: B - because ..." carries its explanation on the same line.
+        const sameline = /(?:because|since|\s[–—-])\s+(.+)$/i.exec(answerline[2]);
+        restofline = sameline ? sameline[0].replace(/^\s*[–—-]\s*/, '') : '';
+        k++;
+        skipBlank();
+    }
+    const explainline = EXPLAINLINE.exec(lines[k] || '');
+    if (explainline) {
+        explain.push(explainline[1]);
+        k++;
+        while (k < lines.length && !isBlank(lines[k]) && !startsBlock(lines[k], lines[k + 1])) {
+            explain.push(lines[k].trim());
+            k++;
+        }
+    } else if (restofline) {
+        explain.push(restofline);
+    }
+    return {answer: answer, explain: explain, answerline: answerline, explainline: explainline, end: k};
+};
+
+/**
+ * Find the stem for a set of options: the paragraph or heading just before them (from its
+ * "Question" line, or its last line, so an introduction above stays outside the card), or the
+ * last item of a list ("1. What is PPE?" followed by indented options).
+ *
+ * @param {Array} blocks Blocks parsed so far.
+ * @returns {Object} {stem: String, previous: Object|undefined, take: Function removing the stem from blocks}.
+ */
+const findStem = (blocks) => {
+    const previous = blocks[blocks.length - 1];
+    if (previous && (previous.type === 'para' || previous.type === 'heading')) {
+        const qlines = previous.text.split('\n');
+        let start = qlines.length - 1;
+        qlines.forEach((qline, index) => {
+            if (/^\s*(?:[*_]{1,2})?\s*(?:question|q)\s*\d*\s*[:.)]/i.test(qline)) {
+                start = index;
+            }
+        });
+        return {
+            stem: qlines.slice(start).join('\n'),
+            previous: previous,
+            take: () => {
+                if (start > 0) {
+                    previous.text = qlines.slice(0, start).join('\n');
+                } else {
+                    blocks.pop();
+                }
+            },
+        };
+    }
+    if (previous && previous.type === 'list' && previous.items.length) {
+        return {
+            stem: previous.items[previous.items.length - 1].text,
+            previous: previous,
+            take: () => {
+                previous.items.pop();
+                if (!previous.items.length) {
+                    blocks.pop();
+                }
+            },
+        };
+    }
+    return {stem: '', previous: previous, take: () => null};
+};
+
+/**
+ * Without a key, a card needs every sign of a real practice question: a stem that is a paragraph
+ * or list item (not a heading) asking a question or labelled "Question 2:", at least three short
+ * options, and the answer talking about a quiz unless the stem is labelled. Anything less stays a
+ * lettered list, which is still well formatted, rather than turning an explanation into a quiz.
+ *
+ * @param {Object} found Result of findStem().
+ * @param {Array} options Option texts.
+ * @returns {Boolean}
+ */
+const looksLikeQuestion = (found, options) => {
+    const stem = found.stem;
+    const labelled = /^\s*(?:[*_]{1,2})?\s*question\s*\d+\s*(?:[*_]{1,2})?\s*[:.)]/i.test(stem);
+    const asks = /\?\s*(?:[*_]{1,2})?\s*$/.test(stem);
+    const short = options.every((option) => option.length <= OPTION_MAX && !/[.!?]\s+[A-Z]/.test(option));
+    const fromheading = !!found.previous && found.previous.type === 'heading';
+    // "Hazards must be reported. A) True B) False" is a statement, not a "?" question.
+    const truefalse = options.length === 2 && /^true\.?$/i.test(options[0]) && /^false\.?$/i.test(options[1]);
+    // Two options (True / False) only for a labelled question or a quiz answer.
+    const enough = options.length >= ((quizcue || (labelled && asks)) ? 2 : 3);
+    return !!stem && !fromheading && enough && short
+        && (asks || labelled || truefalse) && (labelled || quizcue);
+};
+
+/**
+ * Plain-text options: A) .. B) .. in sequence, blank lines allowed between. They become a
+ * question card only when they really are a question: the stem ends in "?" or carries a
+ * "Question 2:" label, or an answer / explanation line follows. Otherwise ("There are two
+ * kinds of hazard: a) physical b) chemical") they are rendered as a lettered list.
+ *
+ * @param {Object} state Parser state: {lines, i, blocks}.
+ * @returns {Boolean} True when the line at state.i was consumed.
+ */
+const parseOptions = (state) => {
+    const lines = state.lines;
+    const firstoption = OPTION.exec(lines[state.i]);
+    if (!firstoption || firstoption[1].toUpperCase() !== 'A') {
+        return false;
+    }
+    const collected = collectOptions(lines, state.i);
+    const options = collected.options;
+    if (options.length < 2) {
+        return false;
+    }
+    const key = readAnswerKey(lines, collected.end);
+    const found = findStem(state.blocks);
+    // Only an answer line ("Answer: B") is a key. An explanation on its own is not
+    // evidence of a quiz: "Why:" and "Explanation:" follow ordinary lists too.
+    if (key.answerline || looksLikeQuestion(found, options)) {
+        found.take();
+        state.blocks.push({type: 'quiz', quiz: {
+            question: found.stem,
+            options: options,
+            answer: key.answer >= options.length ? -1 : key.answer,
+            explanation: key.explain.join(' ').trim(),
+            hint: '',
+        }});
+        state.i = (key.answerline || key.explainline) ? key.end : collected.end;
+    } else {
+        state.blocks.push({type: 'letters', upper: firstoption[1] === firstoption[1].toUpperCase(), items: options});
+        state.i = collected.end;
+    }
+    return true;
+};
+
+/**
+ * A bulleted or numbered list, with indented continuation lines.
+ *
+ * @param {Object} state Parser state: {lines, i, blocks}.
+ * @returns {Boolean} True when the line at state.i was consumed.
+ */
+const parseList = (state) => {
+    const lines = state.lines;
+    if (!LISTITEM.test(lines[state.i])) {
+        return false;
+    }
+    const items = [];
+    while (state.i < lines.length) {
+        const current = lines[state.i];
+        if (isBlank(current)) {
+            // A blank line ends the list unless another item follows it.
+            if (state.i + 1 < lines.length && LISTITEM.test(lines[state.i + 1])) {
+                state.i++;
+                continue;
+            }
+            break;
+        }
+        const item = LISTITEM.exec(current);
+        if (item) {
+            items.push({
+                indent: item[1].replace(/\t/g, '    ').length,
+                ordered: /\d/.test(item[2]),
+                start: parseInt(item[2], 10) || 1,
+                text: item[3],
+            });
+            state.i++;
+            continue;
+        }
+        if (/^\s+\S/.test(current) && items.length && !startsBlock(current.trim(), lines[state.i + 1])) {
+            items[items.length - 1].text += '\n' + current.trim();
+            state.i++;
+            continue;
+        }
+        break;
+    }
+    state.blocks.push({type: 'list', items: items});
+    return true;
+};
+
+/**
+ * Paragraph: runs until a blank line or the start of another block.
+ *
+ * @param {Object} state Parser state: {lines, i, blocks}.
+ */
+const parseParagraph = (state) => {
+    const lines = state.lines;
+    const para = [lines[state.i].trim()];
+    state.i++;
+    while (state.i < lines.length && !isBlank(lines[state.i]) && !startsBlock(lines[state.i], lines[state.i + 1])) {
+        para.push(lines[state.i].trim());
+        state.i++;
+    }
+    state.blocks.push({type: 'para', text: para.join('\n')});
+};
+
+/**
  * Block-level parser: turns lines into a flat list of block descriptors.
  *
  * @param {Array} lines Source lines.
  * @returns {Array} Blocks.
  */
 const parseBlocks = (lines) => {
-    const blocks = [];
-    let i = 0;
+    const state = {lines: lines, i: 0, blocks: []};
+    // Tried in order; the first that recognises the line consumes it. Anything else is a paragraph.
+    const parsers = [parseFence, parseHeading, parseRule, parseQuote, parseTable, parseOptions, parseList];
 
-    const isBlank = (line) => line === undefined || /^\s*$/.test(line);
-    const startsBlock = (line, next) => FENCE.test(line) || HEADING.test(line) || RULE.test(line)
-        || /^\s*>/.test(line) || LISTITEM.test(line) || OPTION.test(line)
-        || (line.indexOf('|') !== -1 && next !== undefined && TABLEDELIM.test(next));
-
-    while (i < lines.length) {
-        const line = lines[i];
-
-        if (isBlank(line)) {
-            i++;
+    while (state.i < lines.length) {
+        if (isBlank(lines[state.i])) {
+            state.i++;
             continue;
         }
-
-        // Fenced code, including fenced "quiz".
-        const fence = FENCE.exec(line);
-        if (fence) {
-            const marker = fence[1];
-            const lang = (fence[2] || '').toLowerCase();
-            const body = [];
-            i++;
-            while (i < lines.length && !(lines[i].trim().indexOf(marker) === 0 && FENCE.test(lines[i]))) {
-                body.push(lines[i]);
-                i++;
-            }
-            i++;
-            const text = body.join('\n');
-            const looksLikeQuiz = /"options"\s*:/.test(text) && /"question"\s*:/.test(text);
-            // An untagged or "json" block only counts when the answer is about a quiz: an ICT unit
-            // teaching JSON may well show objects with "question" and "options" keys.
-            if (lang === 'quiz' || lang === 'mcq' || ((lang === 'json' || lang === '') && looksLikeQuiz && quizcue)) {
-                const quizzes = parseQuizBlock(text);
-                quizzes.forEach((quiz) => blocks.push({type: 'quiz', quiz: quiz}));
-                if (quizzes.incomplete) {
-                    // Never show a learner raw, broken JSON.
-                    blocks.push({type: 'notice'});
-                    continue;
-                }
-                if (quizzes.length) {
-                    continue;
-                }
-            }
-            blocks.push({type: 'code', lang: lang, text: text});
-            continue;
+        if (!parsers.some((parse) => parse(state))) {
+            parseParagraph(state);
         }
-
-        const heading = HEADING.exec(line);
-        if (heading) {
-            blocks.push({type: 'heading', level: heading[1].length, text: heading[2]});
-            i++;
-            continue;
-        }
-
-        if (RULE.test(line)) {
-            blocks.push({type: 'rule'});
-            i++;
-            continue;
-        }
-
-        if (/^\s*>/.test(line)) {
-            const body = [];
-            while (i < lines.length && /^\s*>/.test(lines[i])) {
-                body.push(lines[i].replace(/^\s*>\s?/, ''));
-                i++;
-            }
-            blocks.push({type: 'quote', lines: body});
-            continue;
-        }
-
-        if (line.indexOf('|') !== -1 && TABLEDELIM.test(lines[i + 1] || '')) {
-            const split = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
-            const head = split(line);
-            const rows = [];
-            i += 2;
-            while (i < lines.length && lines[i].indexOf('|') !== -1 && !isBlank(lines[i])) {
-                rows.push(split(lines[i]));
-                i++;
-            }
-            blocks.push({type: 'table', head: head, rows: rows});
-            continue;
-        }
-
-        // Plain-text options: A) .. B) .. in sequence, blank lines allowed between. They become a
-        // question card only when they really are a question: the stem ends in "?" or carries a
-        // "Question 2:" label, or an answer / explanation line follows. Otherwise ("There are two
-        // kinds of hazard: a) physical b) chemical") they are rendered as a lettered list.
-        const firstoption = OPTION.exec(line);
-        if (firstoption && firstoption[1].toUpperCase() === 'A') {
-            const options = [];
-            let j = i;
-            while (j < lines.length && options.length < MAX_OPTIONS) {
-                if (isBlank(lines[j])) {
-                    j++;
-                    continue;
-                }
-                const option = OPTION.exec(lines[j]);
-                if (!option || option[1].toUpperCase() !== LETTERS[options.length]) {
-                    break;
-                }
-                options.push(option[2].replace(/\s*(\*\*)?\s*$/, ''));
-                j++;
-            }
-            if (options.length >= 2) {
-                let answer = -1;
-                const explain = [];
-                let k = j;
-                const skipBlank = () => {
-                    while (k < lines.length && isBlank(lines[k])) {
-                        k++;
-                    }
-                };
-                skipBlank();
-                const answerline = ANSWERLINE.exec(lines[k] || '');
-                let restofline = '';
-                if (answerline) {
-                    answer = LETTERS.indexOf(answerline[1].toUpperCase());
-                    // "Answer: B - because ..." carries its explanation on the same line.
-                    const sameline = /(?:because|since|\s[\u2013\u2014-])\s+(.+)$/i.exec(answerline[2]);
-                    restofline = sameline ? sameline[0].replace(/^\s*[\u2013\u2014-]\s*/, '') : '';
-                    k++;
-                    skipBlank();
-                }
-                const explainline = EXPLAINLINE.exec(lines[k] || '');
-                if (explainline) {
-                    explain.push(explainline[1]);
-                    k++;
-                    while (k < lines.length && !isBlank(lines[k]) && !startsBlock(lines[k], lines[k + 1])) {
-                        explain.push(lines[k].trim());
-                        k++;
-                    }
-                } else if (restofline) {
-                    explain.push(restofline);
-                }
-                // Only an answer line ("Answer: B") is a key. An explanation on its own is not
-                // evidence of a quiz: "Why:" and "Explanation:" follow ordinary lists too.
-                const keyed = !!answerline;
-
-                // The stem: the paragraph or heading just before the options (from its "Question"
-                // line, or its last line, so an introduction above stays outside the card), or the
-                // last item of a list ("1. What is PPE?" followed by indented options).
-                const previous = blocks[blocks.length - 1];
-                let stem = '';
-                let takeStem = () => null;
-                if (previous && (previous.type === 'para' || previous.type === 'heading')) {
-                    const qlines = previous.text.split('\n');
-                    let start = qlines.length - 1;
-                    qlines.forEach((qline, index) => {
-                        if (/^\s*(?:[*_]{1,2})?\s*(?:question|q)\s*\d*\s*[:.)]/i.test(qline)) {
-                            start = index;
-                        }
-                    });
-                    stem = qlines.slice(start).join('\n');
-                    takeStem = () => {
-                        if (start > 0) {
-                            previous.text = qlines.slice(0, start).join('\n');
-                        } else {
-                            blocks.pop();
-                        }
-                    };
-                } else if (previous && previous.type === 'list' && previous.items.length) {
-                    stem = previous.items[previous.items.length - 1].text;
-                    takeStem = () => {
-                        previous.items.pop();
-                        if (!previous.items.length) {
-                            blocks.pop();
-                        }
-                    };
-                }
-
-                // Without a key, a card needs every sign of a real practice question: a stem that
-                // is a paragraph or list item (not a heading) asking a question or labelled
-                // "Question 2:", at least three short options, and the answer talking about a
-                // quiz unless the stem is labelled. Anything less stays a lettered list, which is
-                // still well formatted, rather than turning an explanation into a quiz.
-                const labelled = /^\s*(?:[*_]{1,2})?\s*question\s*\d+\s*(?:[*_]{1,2})?\s*[:.)]/i.test(stem);
-                const asks = /\?\s*(?:[*_]{1,2})?\s*$/.test(stem);
-                const short = options.every((option) => option.length <= OPTION_MAX && !/[.!?]\s+[A-Z]/.test(option));
-                const fromheading = !!previous && previous.type === 'heading';
-                // "Hazards must be reported. A) True B) False" is a statement, not a "?" question.
-                const truefalse = options.length === 2 && /^true\.?$/i.test(options[0]) && /^false\.?$/i.test(options[1]);
-                // Two options (True / False) only for a labelled question or a quiz answer.
-                const enough = options.length >= ((quizcue || (labelled && asks)) ? 2 : 3);
-                const isquiz = keyed || (!!stem && !fromheading && enough && short
-                    && (asks || labelled || truefalse) && (labelled || quizcue));
-
-                if (isquiz) {
-                    takeStem();
-                    blocks.push({type: 'quiz', quiz: {
-                        question: stem,
-                        options: options,
-                        answer: answer >= options.length ? -1 : answer,
-                        explanation: explain.join(' ').trim(),
-                        hint: '',
-                    }});
-                    i = (answerline || explainline) ? k : j;
-                } else {
-                    blocks.push({type: 'letters', upper: firstoption[1] === firstoption[1].toUpperCase(), items: options});
-                    i = j;
-                }
-                continue;
-            }
-        }
-
-        if (LISTITEM.test(line)) {
-            const items = [];
-            while (i < lines.length) {
-                const current = lines[i];
-                if (isBlank(current)) {
-                    // A blank line ends the list unless another item follows it.
-                    if (i + 1 < lines.length && LISTITEM.test(lines[i + 1])) {
-                        i++;
-                        continue;
-                    }
-                    break;
-                }
-                const item = LISTITEM.exec(current);
-                if (item) {
-                    items.push({
-                        indent: item[1].replace(/\t/g, '    ').length,
-                        ordered: /\d/.test(item[2]),
-                        start: parseInt(item[2], 10) || 1,
-                        text: item[3],
-                    });
-                    i++;
-                    continue;
-                }
-                if (/^\s+\S/.test(current) && items.length && !startsBlock(current.trim(), lines[i + 1])) {
-                    items[items.length - 1].text += '\n' + current.trim();
-                    i++;
-                    continue;
-                }
-                break;
-            }
-            blocks.push({type: 'list', items: items});
-            continue;
-        }
-
-        // Paragraph: runs until a blank line or the start of another block.
-        const para = [line.trim()];
-        i++;
-        while (i < lines.length && !isBlank(lines[i]) && !startsBlock(lines[i], lines[i + 1])) {
-            para.push(lines[i].trim());
-            i++;
-        }
-        blocks.push({type: 'para', text: para.join('\n')});
     }
 
-    return blocks;
+    return state.blocks;
 };
 
 /**
@@ -966,7 +1128,12 @@ const renderBlocks = (blocks) => {
             case 'list': {
                 // Split the top level wherever the kind changes, so a numbered list followed by
                 // a checklist renders as two cards rather than one muddled list.
-                const kind = (node) => (/^\[[ xX]\]\s+/.test(node.text) ? 'task' : (node.ordered ? 'ol' : 'ul'));
+                const kind = (node) => {
+                    if (/^\[[ xX]\]\s+/.test(node.text)) {
+                        return 'task';
+                    }
+                    return node.ordered ? 'ol' : 'ul';
+                };
                 let run = [];
                 buildListTree(block.items).forEach((node) => {
                     if (run.length && kind(run[0]) !== kind(node)) {

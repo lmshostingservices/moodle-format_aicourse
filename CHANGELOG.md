@@ -2,6 +2,16 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [3.4.2] - 2026-12-07
+
+Code-quality release: passes Moodle's plugin checks (coding style, documentation comments,
+stylesheet, templates and JavaScript). No changes to features or settings.
+
+- The settings page's select chevrons and the course index's icon placeholder are now small image
+  files in pix/ instead of inline data: URLs, which Moodle's checks do not allow. They look the same.
+- The AI Tutor's answer formatter, chat panel, course index and settings previews were split into
+  smaller functions with identical behaviour, so the JavaScript passes Moodle's complexity limits.
+
 ## [3.4.1] - 2026-11-27
 
 Brings the Moodle Design System and Responsible AI (EU AI Act) work together with 3.4.0's Bring your

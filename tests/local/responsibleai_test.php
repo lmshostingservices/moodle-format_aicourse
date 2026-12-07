@@ -16,6 +16,7 @@
 
 namespace format_aicourse\local;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(responsibleai::class)]
 /**
  * Responsible AI (3.4.0): the EU AI Act features.
  *
@@ -25,7 +26,6 @@ namespace format_aicourse\local;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \format_aicourse\local\responsibleai
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(responsibleai::class)]
 final class responsibleai_test extends \advanced_testcase {
     /**
      * Encode a small image.

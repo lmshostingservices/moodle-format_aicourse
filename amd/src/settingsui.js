@@ -369,129 +369,140 @@ const settingDiagram = (base) => {
     const grid = (state, rows) => card(56, 45, 68, 62, state, rows)
         + card(130, 45, 62, 62, state, rows);
 
-    switch (base) {
-        case 'showcourseindex':
-        case 'playerindex':
-        case 'indexstate':
-            return plate + topbar() + sidebar('on') + hero('soft', 56, 136) + grid('off', 2);
-        case 'hidegeneral':
-            // The General band, present and then not: the thing the setting removes is the thing
-            // the picture shows, so the two cards below simply move up.
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
-                + rect(56, 45, 136, 12, soft, 3) + line(61, 49, 40, on, 4)
-                + card(56, 62, 68, 45, 'on', 2) + card(130, 62, 62, 45, 'on', 2);
-        case 'showherobanner':
-        case 'herobannerfade':
-        case 'heroimageoverlay':
-        case 'scrimstrength':
-            return plate + topbar() + sidebar('off') + hero('on', 56, 136) + grid('off', 2);
-        case 'heroattop':
-            return plate + hero('on', 0, 200) + topbar(off) + sidebar('off') + grid('off', 2);
-        case 'herosticky':
-            return plate + topbar() + sidebar('off') + hero('on', 56, 136) + grid('off', 2)
-                + '<path d="M196 46 v50 M191 90 l5 6 5-6" stroke="' + on
-                + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
-        case 'displayascards':
-        case 'cardlayout':
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136) + grid('on', 3);
-        case 'showactivitiesoncards':
-        case 'cardactivitylimit':
-            // One wide card so the ROWS are the subject: this setting is about what is inside a
-            // card, not about how many cards there are.
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
-                + card(56, 45, 136, 62, 'on', 4);
-        case 'cardtitlesize':
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
-                + rect(56, 45, 136, 62, faint, 3) + line(61, 51, 78, on, 7)
-                + line(61, 64, 56, soft, 4) + line(61, 74, 62, off) + line(61, 83, 50, off);
-        case 'activitydisplaymode':
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
-                + card(56, 45, 136, 29, 'on', 1) + card(56, 78, 136, 29, 'off', 1);
-        case 'shownavchevrons':
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136) + grid('off', 2)
-                + '<circle cx="49" cy="76" r="8" fill="' + on + '"/>'
-                + '<path d="M51.5 72.5 l-3.5 3.5 l3.5 3.5" stroke="#fff" stroke-width="1.6"'
-                + ' fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
-                + '<circle cx="192" cy="76" r="8" fill="' + on + '"/>'
-                + '<path d="M189.5 72.5 l3.5 3.5 l-3.5 3.5" stroke="#fff" stroke-width="1.6"'
-                + ' fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
-        case 'hidesecondarynav':
-        case 'coursenavplace':
-            return plate + topbar(on) + rect(0, 11, 200, 8, soft, 0)
-                + line(6, 13, 22, on, 4) + line(34, 13, 26, on, 4) + line(66, 13, 20, on, 4)
-                + sidebar('off')
-                + rect(56, 22, 136, 26, off, 3) + line(63, 29, 56, soft, 5)
-                + line(63, 38, 38, off, 3) + ring(177, 35, 7, 63, soft, off)
-                + card(56, 54, 68, 53, 'off', 2) + card(130, 54, 62, 53, 'off', 2);
-        case 'hidebreadcrumb':
-            return plate + topbar() + line(6, 13, 26, on) + line(38, 13, 30, on)
-                + line(74, 13, 22, on) + sidebar('off') + hero('soft', 56, 136) + grid('off', 2);
-        case 'hidefooter':
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
-                + card(56, 45, 136, 46, 'off', 3) + rect(0, 98, 200, 14, on, 0)
-                + line(8, 103, 34, INK) + line(50, 103, 26, INK2);
-        case 'immersive':
-            return plate + topbar(on) + sidebar('off') + hero('soft', 56, 136) + grid('off', 2);
-        case 'hidetimeindex':
-        case 'hidetimetotal':
-            // The time pills are the subject, so the sidebar is drawn open and they are the only
-            // thing in it carrying the accent.
-            return plate + topbar() + rect(0, 9, 50, 103, off, 0)
-                + [36, 48, 60, 72].map((y) => icon(5, y, soft) + line(15, y + 2, 14, soft)
-                    + rect(33, y + 1, 13, 5, on, 2.5)).join('')
-                + line(5, 25, 26, soft, 4)
-                + hero('soft', 56, 136) + grid('off', 2);
-        case 'hidetimesectioncards':
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136) + grid('off', 2)
-                + rect(103, 50, 16, 5, on, 2.5) + rect(174, 50, 16, 5, on, 2.5);
-        case 'hidetimeactivitycards':
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
-                + card(56, 45, 136, 62, 'off', 4)
-                + [63, 72, 81].map((y) => rect(168, y, 16, 5, on, 2.5)).join('');
-        case 'minutes':
-        case 'minutesperquestion':
-        case 'minutesfallback':
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
-                + card(56, 45, 136, 62, 'off', 4)
-                + [63, 72, 81, 90].map((y) => rect(162, y, 22, 5, on, 2.5)).join('');
-        case 'font':
-            // Every line of text in the course content takes the font.
-            return plate + topbar() + hero('soft', 56, 136)
-                + [47, 55, 63, 71, 79, 87, 95].map((y, i) => line(56, y, 128 - (i % 3) * 22, on)).join('');
-        case 'headingfont':
-            // Only the headings change; the text between them stays as it is.
-            return plate + topbar() + hero('soft', 56, 136)
-                + line(56, 46, 72, on, 7) + [58, 65, 72].map((y) => line(56, y, 120, soft)).join('')
-                + line(56, 82, 56, on, 7) + [94, 101].map((y) => line(56, y, 110, soft)).join('');
-        case 'fontscope':
-            // The whole page, navigation bar included, against the course content alone.
-            return plate + topbar(on) + sidebar('on') + hero('soft', 56, 136)
-                + [50, 60, 70, 80, 90].map((y, i) => line(56, y, 128 - (i % 2) * 30, on)).join('');
-        case 'accentcolour':
-            return plate + topbar() + sidebar('on') + hero('on', 56, 136) + grid('on', 2);
-        case 'indexheadingcolour':
-            return plate + topbar() + rect(0, 9, 50, 103, off, 0)
-                + rect(3, 22, 44, 10, on, 2) + line(7, 25, 30, INK, 4)
-                + rect(3, 62, 44, 10, on, 2) + line(7, 65, 26, INK, 4)
-                + [36, 48].map((y) => icon(5, y, soft) + line(15, y + 2, 22, soft)).join('')
-                + [76, 88].map((y) => icon(5, y, soft) + line(15, y + 2, 20, soft)).join('')
-                + hero('soft', 56, 136) + grid('off', 2);
-        case 'enabletutor':
-        case 'apikey':
-        case 'siteid':
-        case 'shareassessmentanswers':
-        case 'defaulttutoraudience':
-        case 'tutorsupportcontacts':
-        case 'tutorsendfirstname':
-        case 'tutormaxcontext':
-            // A conversation, which is what the tutor is.
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
-                + rect(56, 47, 74, 16, off, 8) + line(62, 53, 50, soft)
-                + rect(112, 68, 80, 16, on, 8) + line(118, 74, 56, INK)
-                + rect(56, 89, 62, 14, off, 7) + line(62, 94, 40, soft);
-        default:
-            return plate + topbar() + sidebar('off') + hero('soft', 56, 136) + grid('off', 2);
-    }
+    const diagrams = new Map();
+    const add = (names, draw) => names.forEach((name) => diagrams.set(name, draw));
+
+    add(['showcourseindex', 'playerindex', 'indexstate'], () => {
+        return plate + topbar() + sidebar('on') + hero('soft', 56, 136) + grid('off', 2);
+    });
+    add(['hidegeneral'], () => {
+        // The General band, present and then not: the thing the setting removes is the thing
+        // the picture shows, so the two cards below simply move up.
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
+            + rect(56, 45, 136, 12, soft, 3) + line(61, 49, 40, on, 4)
+            + card(56, 62, 68, 45, 'on', 2) + card(130, 62, 62, 45, 'on', 2);
+    });
+    add(['showherobanner', 'herobannerfade', 'heroimageoverlay', 'scrimstrength'], () => {
+        return plate + topbar() + sidebar('off') + hero('on', 56, 136) + grid('off', 2);
+    });
+    add(['heroattop'], () => {
+        return plate + hero('on', 0, 200) + topbar(off) + sidebar('off') + grid('off', 2);
+    });
+    add(['herosticky'], () => {
+        return plate + topbar() + sidebar('off') + hero('on', 56, 136) + grid('off', 2)
+            + '<path d="M196 46 v50 M191 90 l5 6 5-6" stroke="' + on
+            + '" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+    });
+    add(['displayascards', 'cardlayout'], () => {
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136) + grid('on', 3);
+    });
+    add(['showactivitiesoncards', 'cardactivitylimit'], () => {
+        // One wide card so the ROWS are the subject: this setting is about what is inside a
+        // card, not about how many cards there are.
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
+            + card(56, 45, 136, 62, 'on', 4);
+    });
+    add(['cardtitlesize'], () => {
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
+            + rect(56, 45, 136, 62, faint, 3) + line(61, 51, 78, on, 7)
+            + line(61, 64, 56, soft, 4) + line(61, 74, 62, off) + line(61, 83, 50, off);
+    });
+    add(['activitydisplaymode'], () => {
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
+            + card(56, 45, 136, 29, 'on', 1) + card(56, 78, 136, 29, 'off', 1);
+    });
+    add(['shownavchevrons'], () => {
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136) + grid('off', 2)
+            + '<circle cx="49" cy="76" r="8" fill="' + on + '"/>'
+            + '<path d="M51.5 72.5 l-3.5 3.5 l3.5 3.5" stroke="#fff" stroke-width="1.6"'
+            + ' fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+            + '<circle cx="192" cy="76" r="8" fill="' + on + '"/>'
+            + '<path d="M189.5 72.5 l3.5 3.5 l-3.5 3.5" stroke="#fff" stroke-width="1.6"'
+            + ' fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    });
+    add(['hidesecondarynav', 'coursenavplace'], () => {
+        return plate + topbar(on) + rect(0, 11, 200, 8, soft, 0)
+            + line(6, 13, 22, on, 4) + line(34, 13, 26, on, 4) + line(66, 13, 20, on, 4)
+            + sidebar('off')
+            + rect(56, 22, 136, 26, off, 3) + line(63, 29, 56, soft, 5)
+            + line(63, 38, 38, off, 3) + ring(177, 35, 7, 63, soft, off)
+            + card(56, 54, 68, 53, 'off', 2) + card(130, 54, 62, 53, 'off', 2);
+    });
+    add(['hidebreadcrumb'], () => {
+        return plate + topbar() + line(6, 13, 26, on) + line(38, 13, 30, on)
+            + line(74, 13, 22, on) + sidebar('off') + hero('soft', 56, 136) + grid('off', 2);
+    });
+    add(['hidefooter'], () => {
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
+            + card(56, 45, 136, 46, 'off', 3) + rect(0, 98, 200, 14, on, 0)
+            + line(8, 103, 34, INK) + line(50, 103, 26, INK2);
+    });
+    add(['immersive'], () => {
+        return plate + topbar(on) + sidebar('off') + hero('soft', 56, 136) + grid('off', 2);
+    });
+    add(['hidetimeindex', 'hidetimetotal'], () => {
+        // The time pills are the subject, so the sidebar is drawn open and they are the only
+        // thing in it carrying the accent.
+        return plate + topbar() + rect(0, 9, 50, 103, off, 0)
+            + [36, 48, 60, 72].map((y) => icon(5, y, soft) + line(15, y + 2, 14, soft)
+                + rect(33, y + 1, 13, 5, on, 2.5)).join('')
+            + line(5, 25, 26, soft, 4)
+            + hero('soft', 56, 136) + grid('off', 2);
+    });
+    add(['hidetimesectioncards'], () => {
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136) + grid('off', 2)
+            + rect(103, 50, 16, 5, on, 2.5) + rect(174, 50, 16, 5, on, 2.5);
+    });
+    add(['hidetimeactivitycards'], () => {
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
+            + card(56, 45, 136, 62, 'off', 4)
+            + [63, 72, 81].map((y) => rect(168, y, 16, 5, on, 2.5)).join('');
+    });
+    add(['minutes', 'minutesperquestion', 'minutesfallback'], () => {
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
+            + card(56, 45, 136, 62, 'off', 4)
+            + [63, 72, 81, 90].map((y) => rect(162, y, 22, 5, on, 2.5)).join('');
+    });
+    add(['font'], () => {
+        // Every line of text in the course content takes the font.
+        return plate + topbar() + hero('soft', 56, 136)
+            + [47, 55, 63, 71, 79, 87, 95].map((y, i) => line(56, y, 128 - (i % 3) * 22, on)).join('');
+    });
+    add(['headingfont'], () => {
+        // Only the headings change; the text between them stays as it is.
+        return plate + topbar() + hero('soft', 56, 136)
+            + line(56, 46, 72, on, 7) + [58, 65, 72].map((y) => line(56, y, 120, soft)).join('')
+            + line(56, 82, 56, on, 7) + [94, 101].map((y) => line(56, y, 110, soft)).join('');
+    });
+    add(['fontscope'], () => {
+        // The whole page, navigation bar included, against the course content alone.
+        return plate + topbar(on) + sidebar('on') + hero('soft', 56, 136)
+            + [50, 60, 70, 80, 90].map((y, i) => line(56, y, 128 - (i % 2) * 30, on)).join('');
+    });
+    add(['accentcolour'], () => {
+        return plate + topbar() + sidebar('on') + hero('on', 56, 136) + grid('on', 2);
+    });
+    add(['indexheadingcolour'], () => {
+        return plate + topbar() + rect(0, 9, 50, 103, off, 0)
+            + rect(3, 22, 44, 10, on, 2) + line(7, 25, 30, INK, 4)
+            + rect(3, 62, 44, 10, on, 2) + line(7, 65, 26, INK, 4)
+            + [36, 48].map((y) => icon(5, y, soft) + line(15, y + 2, 22, soft)).join('')
+            + [76, 88].map((y) => icon(5, y, soft) + line(15, y + 2, 20, soft)).join('')
+            + hero('soft', 56, 136) + grid('off', 2);
+    });
+    add(['enabletutor', 'apikey', 'siteid', 'shareassessmentanswers', 'defaulttutoraudience', 'tutorsupportcontacts',
+        'tutorsendfirstname', 'tutormaxcontext'], () => {
+        // A conversation, which is what the tutor is.
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136)
+            + rect(56, 47, 74, 16, off, 8) + line(62, 53, 50, soft)
+            + rect(112, 68, 80, 16, on, 8) + line(118, 74, 56, INK)
+            + rect(56, 89, 62, 14, off, 7) + line(62, 94, 40, soft);
+    });
+    const fallback = () => {
+        return plate + topbar() + sidebar('off') + hero('soft', 56, 136) + grid('off', 2);
+    };
+
+    return (diagrams.get(base) || fallback)();
 };
 
 /**

@@ -1,5 +1,11 @@
 # AI Course Format (format_aicourse)
 
+## Summary
+
+A Moodle course format with visual section cards, a hero banner, progress tracking and an AI Tutor.
+
+## Description
+
 A Moodle course format that presents a course as a set of visual section cards with a hero
 banner and progress tracking, and adds an AI Tutor that students can ask questions about the
 course they are studying.

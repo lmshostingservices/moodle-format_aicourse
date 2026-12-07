@@ -18,6 +18,7 @@ namespace format_aicourse\local;
 
 use format_aicourse\local\byok\engine;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
 /**
  * Bring your own AI parity: the engine builds the same tutor prompt and scenes as the LMS Labs service.
  *
@@ -27,8 +28,8 @@ use format_aicourse\local\byok\engine;
  * @package    format_aicourse
  * @copyright  2026 LMS Hosting Services
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ * @covers     \format_aicourse\local\byok\engine
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
 final class byok_parity_test extends \advanced_testcase {
     /**
      * Read a fixture.

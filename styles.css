@@ -4,6 +4,13 @@
    Moodle 4.4 / 5.x  •  Boost + Bootstrap 4/5 compatible  •  single file, no build step
    3.4.0: built on the Moodle Design System (MDS) with the LMS Labs premium finish.
 
+   LINTING
+     A "stylelint-disable-next-line csstree/validator" comment marks a declaration that browsers
+     support but the CSS validator bundled with Moodle's linter does not know yet: clamp() / min()
+     values, container queries, text-wrap, and the CSS system colours used in forced-colors mode.
+     "length-zero-no-unit" is disabled only on custom properties that feed calc(), where a
+     unitless 0 would make the calc() invalid.
+
    ARCHITECTURE
      0  Noto Sans, bundled (the MDS typeface)
      1  Breakpoint ladder (documentation only — CSS cannot tokenise @media)
@@ -1464,27 +1471,33 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
     font-size: var(--mds-font-size-paragraph-default);
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-btn.mds-btn--size-sm:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
+:is(.format-aicourse, .acf-mds-root)
+.mds-btn.mds-btn--size-sm:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
     padding: calc(var(--mds-spacing-xxs) - var(--mds-stroke-weight-sm)) calc(var(--mds-spacing-xs) - var(--mds-stroke-weight-sm));
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-btn.mds-btn--size-md:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
+:is(.format-aicourse, .acf-mds-root)
+.mds-btn.mds-btn--size-md:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
     padding: calc(var(--mds-spacing-xs) - var(--mds-stroke-weight-sm)) calc(var(--mds-spacing-sm) - var(--mds-stroke-weight-sm));
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-btn.mds-btn--size-lg:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
+:is(.format-aicourse, .acf-mds-root)
+.mds-btn.mds-btn--size-lg:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
     padding: calc(var(--mds-spacing-sm) - var(--mds-stroke-weight-sm)) calc(var(--mds-spacing-md) - var(--mds-stroke-weight-sm));
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-btn.mds-btn--icon-only:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
+:is(.format-aicourse, .acf-mds-root)
+.mds-btn.mds-btn--icon-only:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
     padding: calc(var(--mds-spacing-xs) - var(--mds-stroke-weight-sm));
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-btn.mds-btn--icon-only.mds-btn--size-sm:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
+:is(.format-aicourse, .acf-mds-root)
+.mds-btn.mds-btn--icon-only.mds-btn--size-sm:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
     padding: calc(var(--mds-spacing-xxs) - var(--mds-stroke-weight-sm));
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-btn.mds-btn--icon-only.mds-btn--size-lg:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
+:is(.format-aicourse, .acf-mds-root)
+.mds-btn.mds-btn--icon-only.mds-btn--size-lg:is(.btn-outline-primary, .btn-outline-secondary, .btn-outline-danger) {
     padding: calc(var(--mds-spacing-xs) - var(--mds-stroke-weight-sm));
 }
 
@@ -1903,12 +1916,14 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
     background-color: var(--mds-bg-surface-default);
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-textarea[class] .mds-textarea-field[class]:active:not(:disabled, .mds-textarea-field--readonly, .is-invalid) {
+:is(.format-aicourse, .acf-mds-root) .mds-textarea[class]
+.mds-textarea-field[class]:active:not(:disabled, .mds-textarea-field--readonly, .is-invalid) {
     background-color: var(--mds-bg-surface-default);
     border-color: var(--mds-border-interactive-primary-default);
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-textarea[class] .mds-textarea-field.is-invalid[class]:active:not(:disabled, .mds-textarea-field--readonly) {
+:is(.format-aicourse, .acf-mds-root) .mds-textarea[class]
+.mds-textarea-field.is-invalid[class]:active:not(:disabled, .mds-textarea-field--readonly) {
     background-color: var(--mds-bg-surface-default);
 }
 
@@ -1990,7 +2005,8 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
     color: var(--mds-text-muted);
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-textarea[class]:has(.mds-textarea-field.is-invalid:not(:disabled)) .mds-textarea-supporting-text {
+:is(.format-aicourse, .acf-mds-root) .mds-textarea[class]:has(.mds-textarea-field.is-invalid:not(:disabled))
+.mds-textarea-supporting-text {
     color: var(--mds-text-danger);
 }
 
@@ -2307,14 +2323,34 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
 }
 
 :is(.format-aicourse, .acf-mds-root) .mds-progress-bar-fill.progress-bar-striped {
-    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+    background-image:
+        linear-gradient(
+            45deg,
+            rgba(255, 255, 255, 0.15) 25%,
+            transparent 25%,
+            transparent 50%,
+            rgba(255, 255, 255, 0.15) 50%,
+            rgba(255, 255, 255, 0.15) 75%,
+            transparent 75%,
+            transparent
+        );
     background-size: var(--mds-spacing-md) var(--mds-spacing-md);
     background-repeat: repeat;
     background-position-x: 0;
 }
 
 :is(.format-aicourse, .acf-mds-root) [dir='rtl'] .mds-progress-bar-fill.progress-bar-striped {
-    background-image: linear-gradient(-45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+    background-image:
+        linear-gradient(
+            -45deg,
+            rgba(255, 255, 255, 0.15) 25%,
+            transparent 25%,
+            transparent 50%,
+            rgba(255, 255, 255, 0.15) 50%,
+            rgba(255, 255, 255, 0.15) 75%,
+            transparent 75%,
+            transparent
+        );
 }
 
 :is(.format-aicourse, .acf-mds-root) .mds-progress-bar-fill.progress-bar-animated {
@@ -2586,11 +2622,13 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
     -webkit-mask-size: cover;
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-choicebox-input:not(:disabled):not(:checked) + .mds-choicebox:hover .mds-choicebox-indicator::after {
+:is(.format-aicourse, .acf-mds-root) .mds-choicebox-input:not(:disabled):not(:checked) + .mds-choicebox:hover
+.mds-choicebox-indicator::after {
     background-color: var(--mds-bg-surface-default);
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-choicebox-input:not(:disabled):not(:checked) + .mds-choicebox:active .mds-choicebox-indicator::after {
+:is(.format-aicourse, .acf-mds-root) .mds-choicebox-input:not(:disabled):not(:checked) + .mds-choicebox:active
+.mds-choicebox-indicator::after {
     background-color: var(--mds-bg-surface-strong);
 }
 
@@ -2627,11 +2665,13 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
     :is(.format-aicourse, .acf-mds-root) .mds-choicebox-indicator::after {
         forced-color-adjust: none;
         border-color: ButtonText;
+        /* stylelint-disable-next-line csstree/validator */
         background-color: Canvas;
     }
 
     :is(.format-aicourse, .acf-mds-root) .mds-choicebox-indicator::before {
         forced-color-adjust: none;
+        /* stylelint-disable-next-line csstree/validator */
         background-color: Canvas;
     }
 
@@ -2645,9 +2685,11 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
         background-color: HighlightText;
     }
 
-    :is(.format-aicourse, .acf-mds-root) .mds-choicebox-input:disabled:not(:checked) + .mds-choicebox .mds-choicebox-indicator::after {
+    :is(.format-aicourse, .acf-mds-root) .mds-choicebox-input:disabled:not(:checked) + .mds-choicebox
+    .mds-choicebox-indicator::after {
         forced-color-adjust: none;
         border-color: GrayText;
+        /* stylelint-disable-next-line csstree/validator */
         background-color: Canvas;
     }
 
@@ -2658,6 +2700,7 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
 
     :is(.format-aicourse, .acf-mds-root) .mds-choicebox-input:disabled:checked + .mds-choicebox .mds-choicebox-indicator::before {
         forced-color-adjust: none;
+        /* stylelint-disable-next-line csstree/validator */
         background-color: Canvas;
     }
 
@@ -2761,7 +2804,9 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
 }
 
 /* 4. Focus: MDS outline kept, plus a soft halo */
-:is(.format-aicourse, .acf-mds-root) :is(.mds-btn.btn, .mds-nav-pill, .mds-pagination__page, .mds-pagination__button, .mds-favourite-button, .mds-tag--link, .mds-dropdown-item):focus-visible {
+:is(.format-aicourse, .acf-mds-root)
+:is(.mds-btn.btn, .mds-nav-pill, .mds-pagination__page, .mds-pagination__button, .mds-favourite-button, .mds-tag--link,
+.mds-dropdown-item):focus-visible {
     box-shadow: var(--lx-ring);
 }
 
@@ -2789,7 +2834,8 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
     border-radius: var(--mds-border-radius-pill);
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-btn.btn:not(.btn-secondary, .btn-ghost, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(:disabled) {
+:is(.format-aicourse, .acf-mds-root)
+.mds-btn.btn:not(.btn-secondary, .btn-ghost, .btn-outline-primary, .btn-outline-secondary, .btn-outline-danger):not(:disabled) {
     box-shadow: var(--lx-shadow-xs), var(--lx-highlight), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
 }
 
@@ -3122,7 +3168,8 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
     color: var(--mds-text-default);
 }
 
-:is(.format-aicourse, .acf-mds-root) .mds-dropdown-item--action.mds-dropdown-item--danger:hover:not(:disabled):not([aria-disabled='true']) {
+:is(.format-aicourse, .acf-mds-root)
+.mds-dropdown-item--action.mds-dropdown-item--danger:hover:not(:disabled):not([aria-disabled='true']) {
     background-color: var(--mds-bg-interactive-danger-default-light);
     color: var(--mds-text-danger);
 }
@@ -3237,7 +3284,13 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
 }
 
 :is(.format-aicourse, .acf-mds-root) .lx-skeleton {
-    background: linear-gradient(90deg, var(--mds-bg-surface-strong) 25%, var(--mds-bg-surface-subtle) 50%, var(--mds-bg-surface-strong) 75%);
+    background:
+        linear-gradient(
+            90deg,
+            var(--mds-bg-surface-strong) 25%,
+            var(--mds-bg-surface-subtle) 50%,
+            var(--mds-bg-surface-strong) 75%
+        );
     background-size: 200% 100%;
     animation: lx-shimmer 1.4s linear infinite;
     border-radius: var(--mds-border-radius-sm);
@@ -3259,7 +3312,8 @@ body.aicourse-force-dark :is(.aicadmin-wrap, .aitutor-report-index, .acf-mds-roo
     justify-self: start;
 }
 
-html[data-bs-theme='dark'] body.format-aicourse:not(.aicourse-force-light) .mds-switch-input:checked + .mds-switch-control .mds-switch-thumb,
+html[data-bs-theme='dark'] body.format-aicourse:not(.aicourse-force-light) .mds-switch-input:checked + .mds-switch-control
+.mds-switch-thumb,
 [data-bs-theme='dark'] :is(.format-aicourse, .acf-mds-root) .mds-switch-input:checked + .mds-switch-control .mds-switch-thumb,
 body.aicourse-force-dark .mds-switch-input:checked + .mds-switch-control .mds-switch-thumb {
     background-color: #fff;
@@ -4445,6 +4499,7 @@ body.format-aicourse .aicourse-progress-ring-text {
    --acf-text-primary on the same hero wash (12.45:1 light / 10.15:1 dark) —
    and larger type only ever improves legibility. */
 body.format-aicourse .aicourse-hero-banner:not(.aicourse-hero-has-image) .aicourse-progress-ring-text {
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(0.9375rem, 0.72rem + 1vw, 1.25rem);   /* 15 -> 20px */
     letter-spacing: var(--acf-tracking-normal);
 }
@@ -4834,7 +4889,9 @@ body.format-aicourse .aicourse-hero-has-image .aicourse-grade-text {
    ========================================================================== */
 
 body.format-aicourse .aicourse-cards-container {
+    /* stylelint-disable-next-line csstree/validator */
     container-type: inline-size;
+    /* stylelint-disable-next-line csstree/validator */
     container-name: acf-cards;
 }
 
@@ -5220,7 +5277,9 @@ body.format-aicourse .aicourse-general-section .aicourse-activity-cards-containe
    ========================================================================== */
 
 body.format-aicourse .aicourse-activity-cards-container {
+    /* stylelint-disable-next-line csstree/validator */
     container-type: inline-size;
+    /* stylelint-disable-next-line csstree/validator */
     container-name: acf-activities;
     margin-block-start: var(--acf-space-6);
 }
@@ -5494,8 +5553,9 @@ body.format-aicourse .aicourse-icon-picker-content {
     flex-direction: column;
     inline-size: 100%;
     max-inline-size: 36rem;
+    /* stylelint-disable-next-line csstree/validator */
     max-block-size: min(82vh, 46rem);
-    /* stylelint-disable-next-line declaration-block-no-duplicate-properties --
+    /* stylelint-disable-next-line declaration-block-no-duplicate-properties, csstree/validator --
        deliberate progressive enhancement: vh first for browsers without dvh support,
        dvh second so iOS does not push the input row below the shrinking URL bar. */
     max-block-size: min(82dvh, 46rem);
@@ -7805,6 +7865,7 @@ body.format-aicourse .courseindex :is(i, .fa, [class*="fa-"]) {
    pages sits on a surface this plugin owns, which is what makes dark mode work: the page
    background belongs to the theme and does not follow the plugin's tokens. */
 body.format-aicourse .aicourse-report-container {
+    /* stylelint-disable-next-line csstree/validator */
     container-type: inline-size;
     max-inline-size: var(--acf-container-max);
     margin-inline: auto;
@@ -7834,6 +7895,7 @@ body.format-aicourse .aicourse-report-title {
 
 body.format-aicourse .aicourse-stats-row {
     display: grid;
+    /* stylelint-disable-next-line csstree/validator */
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
     gap: var(--acf-space-4);
     margin-block-end: var(--acf-space-5);
@@ -7997,6 +8059,7 @@ body.format-aicourse .aicourse-chat-avatar {
 
 body.format-aicourse .aicourse-content-grid {
     display: grid;
+    /* stylelint-disable-next-line csstree/validator */
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
     gap: var(--acf-space-4);
 }
@@ -8116,6 +8179,7 @@ body.format-aicourse .aicourse-pagination :is(.page-item.disabled a, .disabled) 
 
 .aicadmin-wrap .aicadmin-stats {
     display: grid;
+    /* stylelint-disable-next-line csstree/validator */
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
     gap: 1rem;
 }
@@ -8813,6 +8877,7 @@ body.format-aicourse .aicourse-report-perpage select:focus-visible,
    order and gives every card the same width. */
 .aitutor-course-grid {
     display: grid;
+    /* stylelint-disable-next-line csstree/validator */
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
     gap: var(--acf-space-4);
     column-count: initial;
@@ -9268,6 +9333,7 @@ body.format-aicourse .aicourse-report-perpage select:focus-visible,
     .aicourse-hero-banner, .aicourse-icon-picker-content, .aicourse-ai-chatbox,
     .aicourse-bgen-card, .aicourse-bdel-card, .aicourse-stat-card, .aicourse-content-card,
     .aicourse-empty-state) {
+        /* stylelint-disable-next-line csstree/validator */
         border: 1px solid CanvasText;
     }
 
@@ -9278,6 +9344,7 @@ body.format-aicourse .aicourse-report-perpage select:focus-visible,
     .aicourse-hero-nav, .aicourse-hero-home, .aicourse-hero-grades, .aicourse-hero-back,
     .aicourse-hero-ai-btn, .aicourse-ai-send-btn, .aicourse-ai-chatbox-close,
     .aicourse-icon-picker-close, .aicourse-bgen-close) {
+        /* stylelint-disable-next-line csstree/validator */
         border: 1px solid ButtonBorder;
         background: ButtonFace;
         color: ButtonText;
@@ -9295,6 +9362,7 @@ body.format-aicourse .aicourse-report-perpage select:focus-visible,
     body.format-aicourse .aicourse-hero-summary,
     body.format-aicourse .aicourse-hero-section-label,
     body.format-aicourse .aicourse-hero-has-image .aicourse-activity-number {
+        /* stylelint-disable-next-line csstree/validator */
         color: CanvasText;
         text-shadow: none;
     }
@@ -9308,7 +9376,9 @@ body.format-aicourse .aicourse-report-perpage select:focus-visible,
     }
 
     body.format-aicourse .aicourse-activity-number.aicourse-number-no_completion {
+        /* stylelint-disable-next-line csstree/validator */
         background: Canvas;
+        /* stylelint-disable-next-line csstree/validator */
         border: 2px dashed CanvasText;
     }
 
@@ -9331,6 +9401,7 @@ body.format-aicourse .aicourse-report-perpage select:focus-visible,
        drops tints, so each one gets a real edge and a system colour instead. */
     body.format-aicourse :is(.aicourse-rating-btn, .aicourse-correction-btn),
     .aicadmin-wrap :is(.aicadmin-badge, .aicadmin-activity-pill, .aicadmin-btn) {
+        /* stylelint-disable-next-line csstree/validator */
         border: 1px solid ButtonBorder;
         background: ButtonFace;
         color: ButtonText;
@@ -9347,6 +9418,7 @@ body.format-aicourse .aicourse-report-perpage select:focus-visible,
     .aicadmin-wrap :is(.aicadmin-stat, .aicadmin-filter-card, .aicadmin-table-wrap),
     .aitutor-course-card,
     .aitutor-empty-state {
+        /* stylelint-disable-next-line csstree/validator */
         border: 1px solid CanvasText;
     }
 }
@@ -10250,6 +10322,7 @@ body.format-aicourse .aicourse-hero-banner .aicourse-hero-title {
     /* Two lines is the zone. A title that needs more than two lines at its tier
        has already stepped down to a smaller tier, so it fits. */
     line-height: 1.15;
+    /* stylelint-disable-next-line csstree/validator */
     text-wrap: balance;
 }
 
@@ -10257,22 +10330,27 @@ body.format-aicourse .aicourse-hero-banner .aicourse-hero-title {
    buy a whole line back and small enough that adjacent courses do not look like
    they use different designs. */
 body.format-aicourse .aicourse-hero-title.aicourse-title-xl {
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(1.25rem, 0.95rem + 1.5vw, 1.75rem);
 }
 
 body.format-aicourse .aicourse-hero-title.aicourse-title-lg {
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(1.125rem, 0.9rem + 1.15vw, 1.5rem);
 }
 
 body.format-aicourse .aicourse-hero-title.aicourse-title-md {
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(1rem, 0.85rem + 0.8vw, 1.25rem);
 }
 
 body.format-aicourse .aicourse-hero-title.aicourse-title-sm {
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(0.9375rem, 0.82rem + 0.6vw, 1.125rem);
 }
 
 body.format-aicourse .aicourse-hero-title.aicourse-title-xs {
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(0.875rem, 0.8rem + 0.4vw, 1rem);
 }
 
@@ -10482,7 +10560,8 @@ body.format-aicourse.aicourse-hidecrumb-students:not(.aicourse-is-grader):not(.e
 /* The header band. It is empty on a course page for a student — no heading, no
    breadcrumb — so with the tabs gone there is nothing left in it to show. */
 body.format-aicourse.aicourse-hidenav-all:not(.editing):not(.editingon):not(.editing-mode) #page-header,
-body.format-aicourse.aicourse-hidenav-students:not(.aicourse-is-grader):not(.editing):not(.editingon):not(.editing-mode) #page-header {
+body.format-aicourse.aicourse-hidenav-students:not(.aicourse-is-grader):not(.editing):not(.editingon):not(.editing-mode)
+#page-header {
     display: none;
 }
 
@@ -10506,7 +10585,8 @@ body.format-aicourse.aicourse-hidenav-students:not(.aicourse-is-grader):not(.edi
 /* And the banner keeps its own 12px, so the cards sit one gutter below it
    rather than welded to its lower edge. */
 body.format-aicourse.aicourse-hidenav-all:not(.editing):not(.editingon):not(.editing-mode) .aicourse-cards-container,
-body.format-aicourse.aicourse-hidenav-students:not(.aicourse-is-grader):not(.editing):not(.editingon):not(.editing-mode) .aicourse-cards-container {
+body.format-aicourse.aicourse-hidenav-students:not(.aicourse-is-grader):not(.editing):not(.editingon):not(.editing-mode)
+.aicourse-cards-container {
     margin-block-start: var(--acf-space-4);
 }
 
@@ -10537,6 +10617,7 @@ body.format-aicourse .aicourse-hero-banner.aicourse-hero-has-image .aicourse-pro
        where the vw term contributes almost nothing. Fixed HERE because this is the rule that
        wins -- three separate rules set this one property, at (0,2,0), (0,3,0) and (0,3,0), and
        a floor added to either of the others would have been silently discarded. */
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(0.6875rem, 0.42rem + 0.55vw, 0.8125rem);
     line-height: 1;
     letter-spacing: -0.02em;
@@ -10568,7 +10649,8 @@ body.format-aicourse .aicourse-hero-banner.aicourse-hero-has-image .aicourse-pro
    and leave the banner still sitting below it.
    ========================================================================== */
 
-body.format-aicourse:not(.editing):not(.editingon):not(.editing-mode):has(.aicourse-hero-sticky-wrap[data-aicourse-atop]) #page-header {
+body.format-aicourse:not(.editing):not(.editingon):not(.editing-mode):has(.aicourse-hero-sticky-wrap[data-aicourse-atop])
+#page-header {
     display: none;
 }
 
@@ -10580,7 +10662,8 @@ body.format-aicourse:not(.editing):not(.editingon):not(.editing-mode):has(.aicou
 
 /* The tab row's own breathing space, when it is shown. It should sit close
    under the banner, not float in the middle of a band. */
-body.format-aicourse:not(.editing):not(.editingon):not(.editing-mode):has(.aicourse-hero-sticky-wrap[data-aicourse-atop]) .secondary-navigation {
+body.format-aicourse:not(.editing):not(.editingon):not(.editing-mode):has(.aicourse-hero-sticky-wrap[data-aicourse-atop])
+.secondary-navigation {
     margin-block: 0 var(--acf-space-3);
 }
 
@@ -10670,7 +10753,8 @@ body.format-aicourse:not(.editing):not(.editingon):not(.editing-mode):has(.aicou
    margins stacked and the measured banner-to-card gap came out at 54px instead
    of 20. Matching 15's selector shape settles it, and .course-content's own 8px
    goes with it so the single deliberate gap is the only thing left. */
-body.format-aicourse:is(.aicourse-hidenav-all, .aicourse-hidenav-students):not(.editing):not(.editingon):not(.editing-mode):has(.aicourse-hero-sticky-wrap[data-aicourse-atop])
+body.format-aicourse:is(.aicourse-hidenav-all,
+.aicourse-hidenav-students):not(.editing):not(.editingon):not(.editing-mode):has(.aicourse-hero-sticky-wrap[data-aicourse-atop])
 :is(.aicourse-cards-container, .aicourse-activity-cards-container, .course-content) {
     margin-block-start: 0;
     padding-block-start: 0;
@@ -10698,6 +10782,7 @@ body.format-aicourse .aicourse-hero-banner.aicourse-hero-has-image
 body.format-aicourse .aicourse-hero-banner:not(.aicourse-hero-has-image)
 :is(.aicourse-hero-title-wrap, .aicourse-hero-title-group, .aicourse-hero-lede) {
     flex: 1 1 auto;
+    /* stylelint-disable-next-line csstree/validator */
     min-inline-size: min(48%, 24rem);
 }
 
@@ -10870,6 +10955,7 @@ body.aicourse-tour-open {
 
 .aicourse-tour-card {
     position: fixed;
+    /* stylelint-disable-next-line csstree/validator */
     inline-size: min(26rem, calc(100vw - 24px));
     padding: 20px 22px 18px;
     border-radius: var(--acf-radius-xl);
@@ -10983,6 +11069,7 @@ body.aicourse-tour-open {
     inset-block-end: 20px;
     inset-inline-end: 20px;
     z-index: 1070;
+    /* stylelint-disable-next-line csstree/validator */
     inline-size: min(22rem, calc(100vw - 24px));
     padding: 18px 20px 16px;
     border-radius: var(--acf-radius-xl);
@@ -11880,7 +11967,7 @@ body.aicourse-player-on .courseindex-item.aicourse-player-row:focus-within
         background: currentColor;
         /* A 1x1 fully transparent GIF. The smallest thing that reliably replaces an <img>'s
            content without removing the element. */
-        content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+        content: url([[pix:format_aicourse|transparent]]);
         mask-image: var(--acf-player-icon);
         mask-repeat: no-repeat;
         mask-position: center;
@@ -12303,6 +12390,7 @@ body.format-aicourse .aicourse-completion-ring-container:hover {
    so the base is set here rather than by editing the template -- one place, and it cannot fall out
    of step with the size options a course can choose. */
 body.format-aicourse .aicourse-hero-title:not([class*="aicourse-title-"]) {
+    /* stylelint-disable-next-line csstree/validator */
     font-size: clamp(1.25rem, 0.95rem + 1.5vw, 1.75rem);
 }
 
@@ -12587,6 +12675,7 @@ body.aicourse-index-merged #theme_boost-drawers-courseindex .drawerheader {
    the same number, so the page's top edge follows the sidebar's without either being told about
    the other. 164px was 44 of strip plus 120 of band; the strip is gone, so 120 is the whole of it. */
 body.aicourse-index-merged {
+    /* stylelint-disable-next-line length-zero-no-unit */
     --acf-drawerstrip: 0px;
     /* ACF-FIX-2.3.4: 126px -- 168 reduced by a quarter. 2.3.2 raised this from 120 to 168 to
        recover image height that `background-size: cover` was cropping away, and overshot: the
@@ -13068,6 +13157,7 @@ body.path-course-edit {
 body#page-admin-setting-formatsettingaicourse #adminsettings {
     max-inline-size: none;
     margin-inline: 0;
+    /* stylelint-disable-next-line csstree/validator */
     padding-inline: clamp(1.5rem, 4vw, 4.5rem);
     color: var(--acfs-ink);
 }
@@ -13771,6 +13861,7 @@ body#page-admin-setting-formatsettingaicourse #adminsettings .acfs-save {
     /* Pulled out to the page's own edges so the bar reads as page chrome rather than as one more
        item in the list, then given the gutter back as padding. */
     margin-inline: calc(clamp(1.5rem, 4vw, 4.5rem) * -1);
+    /* stylelint-disable-next-line csstree/validator */
     padding: 0.85rem clamp(1.5rem, 4vw, 4.5rem);
     border-block-start: 1px solid var(--acfs-line);
     background: color-mix(in srgb, var(--acfs-card) 92%, transparent);
@@ -14151,12 +14242,12 @@ body#page-admin-setting-formatsettingaicourse #adminsettings .acfs-intro h3 {
 body#page-admin-setting-formatsettingaicourse {
     /* The chevron, drawn here so no theme can remove it. Two colours, because a
        dark #343a40 arrow is invisible on a dark control. */
-    --acfs-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23475569' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --acfs-chevron: url([[pix:format_aicourse|settings/chevron]]);
 }
 
 @media (prefers-color-scheme: dark) {
     body#page-admin-setting-formatsettingaicourse:not([data-acfs-theme="light"]) {
-        --acfs-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23b3c0d1' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+        --acfs-chevron: url([[pix:format_aicourse|settings/chevron-dark]]);
     }
 }
 
@@ -14700,6 +14791,7 @@ body.format-aicourse .aicourse-hero-banner.aicourse-hero-has-image
     }
 
     body.format-aicourse .aicourse-hero-sticky-wrap {
+        /* stylelint-disable-next-line length-zero-no-unit */
         --acf-topblock: 0px;
     }
 
@@ -14910,10 +15002,12 @@ footer[role="contentinfo"]) {
     display: none;
 }
 
+/* stylelint-disable max-line-length */
 body.format-aicourse.aicourse-hidefooter-all:not(.editing):not(.editingon):not(.editing-mode) > footer,
 body.format-aicourse.aicourse-hidefooter-students:not(.aicourse-is-grader):not(.editing):not(.editingon):not(.editing-mode) > footer {
     display: none;
 }
+/* stylelint-enable max-line-length */
 
 /* --- Logo band: themes whose band is their own navbar ---------------------
    2.1.192. The immersive rules matched `.header-main, #page-header` -- core's markup, checked
@@ -14939,6 +15033,8 @@ body.format-aicourse.aicourse-hidefooter-students:not(.aicourse-is-grader):not(.
 
    :has() is unsupported only on engines older than every browser Moodle 4.4 targets, and there
    the rule simply does not apply -- the band stays, which is the previous behaviour. */
+/* The :not(:has()) guards cannot be wrapped without merging them, which would change the specificity. */
+/* stylelint-disable max-line-length */
 body.format-aicourse.aicourse-hidelogoband-all:not(.editing):not(.editingon):not(.editing-mode)
 nav.navbar:has(.navbar-brand):not(:has(.usermenu)):not(:has(#user-menu-toggle)):not(:has([data-region="drawer-toggle"])):not(:has(.editmode-switch-form)),
 body.format-aicourse.aicourse-hidelogoband-students:not(.aicourse-is-grader):not(.editing):not(.editingon):not(.editing-mode)
@@ -14946,6 +15042,7 @@ nav.navbar:has(.navbar-brand):not(:has(.usermenu)):not(:has(#user-menu-toggle)):
     /* stylelint-disable-next-line declaration-no-important */
     display: none !important;
 }
+/* stylelint-enable max-line-length */
 
 /* --- Footer: themes whose footer is a DIV, not a <footer> -----------------
    2.1.193/2.1.194. theme_academi emits
@@ -15002,6 +15099,7 @@ body.format-aicourse.aicourse-hidefooter-students:not(.aicourse-is-grader):not(.
    ========================================================================== */
 
 body.format-aicourse.aicourse-hero-collapsed {
+    /* stylelint-disable-next-line length-zero-no-unit */
     --acf-topblock: 0px;
 }
 
@@ -15123,7 +15221,9 @@ body.format-aicourse.aicourse-hero-collapsed .aicourse-hero-collapse-icon {
    ========================================================================== */
 
 body.format-aicourse .acf-cards {
+    /* stylelint-disable-next-line csstree/validator */
     container-type: inline-size;
+    /* stylelint-disable-next-line csstree/validator */
     container-name: acf-cardarea;
 }
 
@@ -15145,12 +15245,14 @@ body.format-aicourse .acf-grid {
     list-style: none;
 }
 
+/* stylelint-disable-next-line csstree/validator */
 @container acf-cardarea (min-width: 580px) {
     body.format-aicourse .acf-grid--sections {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 
+/* stylelint-disable-next-line csstree/validator */
 @container acf-cardarea (min-width: 960px) {
     body.format-aicourse .acf-grid--sections {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -15159,6 +15261,7 @@ body.format-aicourse .acf-grid {
 }
 
 body.format-aicourse .acf-grid--activities {
+    /* stylelint-disable-next-line csstree/validator */
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
 }
 
@@ -15343,6 +15446,7 @@ body.format-aicourse .acf-media__title {
     font-weight: 650;
     line-height: 1.2;
     letter-spacing: -.018em;
+    /* stylelint-disable-next-line csstree/validator */
     text-wrap: balance;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
@@ -15591,6 +15695,7 @@ body.format-aicourse .acf-card__title {
     line-height: 1.3;
     letter-spacing: -.012em;
     color: var(--acf-text-primary);
+    /* stylelint-disable-next-line csstree/validator */
     text-wrap: balance;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -15826,12 +15931,14 @@ body.format-aicourse .acf-card__action--review {
 
 /* --- List layout: image on the left ------------------------------------------------- */
 
+/* stylelint-disable-next-line csstree/validator */
 @container acf-cardarea (min-width: 600px) {
     body.format-aicourse.aicourse-cardlist .acf-card--section {
         flex-direction: row;
     }
 
     body.format-aicourse.aicourse-cardlist .acf-card--section .acf-media {
+        /* stylelint-disable-next-line csstree/validator */
         inline-size: clamp(200px, 30%, 320px);
         aspect-ratio: auto;
         min-block-size: 170px;
@@ -15965,10 +16072,12 @@ body.format-aicourse.dark-mode .acf-card {
 
 @media (forced-colors: active) {
     body.format-aicourse .acf-card {
+        /* stylelint-disable-next-line csstree/validator */
         border-color: CanvasText;
     }
 
     body.format-aicourse .acf-media__panel {
+        /* stylelint-disable-next-line csstree/validator */
         border: 1px solid CanvasText;
     }
 }

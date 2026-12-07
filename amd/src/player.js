@@ -798,6 +798,54 @@ const adoptDrawerControls = (header, strings) => {
     document.body.classList.add('aicourse-index-merged');
 };
 
+/**
+ * Log, once, what the drawer merge did and the geometry of the merged row (see ACF-FIX-2.1.157
+ * and ACF-FIX-2.1.163 where it is called).
+ *
+ * @returns {void}
+ */
+const logMergeDiagnostics = () => {
+    if (!window.console || !window.console.info) {
+        return;
+    }
+    const box = (sel) => {
+        const e = document.querySelector(sel);
+        if (!e) {
+            return null;
+        }
+        const r = e.getBoundingClientRect();
+        return {w: Math.round(r.width), h: Math.round(r.height),
+            l: Math.round(r.left), r: Math.round(r.right)};
+    };
+    const brand = document.querySelector('.aicourse-player-brand');
+    const logo = document.querySelector('.aicourse-player-logo');
+    const nav = document.querySelector('.aicourse-player-nav');
+    const ctl = document.querySelector('.aicourse-player-drawerctl');
+    const hero = document.querySelector('.aicourse-hero-sticky-wrap');
+    const page = document.getElementById('page');
+    window.console.info('[format_aicourse] merge:', JSON.stringify({
+        build: '2.1.163',
+        merged: document.body.classList.contains('aicourse-index-merged'),
+        close: !!document.querySelector('.aicourse-player-close'),
+        brand: box('.aicourse-player-brand'),
+        logo: box('.aicourse-player-logo'),
+        logoNatural: logo ? logo.naturalWidth + 'x' + logo.naturalHeight : null,
+        nav: box('.aicourse-player-nav'),
+        ctl: box('.aicourse-player-drawerctl'),
+        gapLogoNav: (logo && nav)
+            ? Math.round(nav.getBoundingClientRect().left - logo.getBoundingClientRect().right)
+            : null,
+        gapNavCtl: (nav && ctl)
+            ? Math.round(ctl.getBoundingClientRect().left - nav.getBoundingClientRect().right)
+            : null,
+        brandOverflow: brand ? brand.scrollWidth - brand.clientWidth : null,
+        justify: brand ? window.getComputedStyle(brand).justifyContent : null,
+        heroTop: hero ? Math.round(hero.getBoundingClientRect().top) : null,
+        pageTop: page ? Math.round(page.getBoundingClientRect().top) : null,
+        heroMarginTop: hero ? window.getComputedStyle(hero).marginBlockStart : null
+    }));
+};
+
 export const init = async(passed) => {
     // The argument is still honoured so an older cached page, or anything else calling this
     // directly, keeps working.
@@ -851,44 +899,7 @@ export const init = async(passed) => {
     // apart, against a local harness whose numbers turned out not to match the real panel. The
     // measurements the fix depends on are printed by the page itself, once, so the next change is
     // made from this site's numbers rather than a reconstruction of them.
-    if (window.console && window.console.info) {
-        const box = (sel) => {
-            const e = document.querySelector(sel);
-            if (!e) {
-                return null;
-            }
-            const r = e.getBoundingClientRect();
-            return {w: Math.round(r.width), h: Math.round(r.height),
-                l: Math.round(r.left), r: Math.round(r.right)};
-        };
-        const brand = document.querySelector('.aicourse-player-brand');
-        const logo = document.querySelector('.aicourse-player-logo');
-        const nav = document.querySelector('.aicourse-player-nav');
-        const ctl = document.querySelector('.aicourse-player-drawerctl');
-        const hero = document.querySelector('.aicourse-hero-sticky-wrap');
-        const page = document.getElementById('page');
-        window.console.info('[format_aicourse] merge:', JSON.stringify({
-            build: '2.1.163',
-            merged: document.body.classList.contains('aicourse-index-merged'),
-            close: !!document.querySelector('.aicourse-player-close'),
-            brand: box('.aicourse-player-brand'),
-            logo: box('.aicourse-player-logo'),
-            logoNatural: logo ? logo.naturalWidth + 'x' + logo.naturalHeight : null,
-            nav: box('.aicourse-player-nav'),
-            ctl: box('.aicourse-player-drawerctl'),
-            gapLogoNav: (logo && nav)
-                ? Math.round(nav.getBoundingClientRect().left - logo.getBoundingClientRect().right)
-                : null,
-            gapNavCtl: (nav && ctl)
-                ? Math.round(ctl.getBoundingClientRect().left - nav.getBoundingClientRect().right)
-                : null,
-            brandOverflow: brand ? brand.scrollWidth - brand.clientWidth : null,
-            justify: brand ? window.getComputedStyle(brand).justifyContent : null,
-            heroTop: hero ? Math.round(hero.getBoundingClientRect().top) : null,
-            pageTop: page ? Math.round(page.getBoundingClientRect().top) : null,
-            heroMarginTop: hero ? window.getComputedStyle(hero).marginBlockStart : null
-        }));
-    }
+    logMergeDiagnostics();
 
     decorate(config, strings);
 

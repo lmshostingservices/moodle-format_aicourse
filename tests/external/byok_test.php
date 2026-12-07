@@ -25,6 +25,11 @@ global $CFG;
 require_once($CFG->dirroot . '/course/format/aicourse/tests/external/external_testcase.php');
 require_once($CFG->dirroot . '/course/format/aicourse/tests/local/cardimage_test.php');
 
+#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(ai_chat::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(generate_card_image::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(generate_banner_image::class)]
 /**
  * Tests for the AI Tutor and course images on the site's own AI (Bring your own AI).
  *
@@ -42,11 +47,6 @@ require_once($CFG->dirroot . '/course/format/aicourse/tests/local/cardimage_test
  * @covers     \format_aicourse\external\generate_card_image
  * @covers     \format_aicourse\external\generate_banner_image
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(byok::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(engine::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(ai_chat::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(generate_card_image::class)]
-#[\PHPUnit\Framework\Attributes\CoversClass(generate_banner_image::class)]
 final class byok_test extends external_testcase {
     /** @var array Requests the mocked providers received. */
     protected $requests = [];
