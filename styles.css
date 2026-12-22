@@ -16355,3 +16355,9 @@ body.aicourse-player-on #theme_boost-drawers-courseindex .drawercontent {
     stroke-linecap: round;
     stroke-linejoin: round;
 }
+
+/* 3.4.5: the last rounded corners go. Activity cards, their pictures and the status chips and
+   time pills are square. Round progress rings, numbers and ticks (50%) stay round. */
+body.format-aicourse :is(.acf-card, .acf-media, .acf-status, .aicourse-player-row-time, .aicourse-hero-collapse) {
+    border-radius: 0;
+}
