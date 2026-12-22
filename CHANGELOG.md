@@ -2,6 +2,12 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [3.4.3] - 2026-12-22
+
+- The course index now shows in full (logo, progress ring, close button) when the banner is collapsed, instead of being shrunk to nothing.
+- Corners are square across the format; circles keep their shape.
+- No lesson text, price or data changes.
+
 ## [3.4.2] - 2026-12-07
 
 Code-quality release: passes Moodle's plugin checks (coding style, documentation comments,

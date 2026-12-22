@@ -646,12 +646,12 @@ body.path-course-edit,
 
     /* --- RADIUS: MDS radii. Controls 8px, cards 12px, overlays 16px.
        (3.4.0 replaces 2.1.106's square corners: MDS components are rounded.) */
-    --acf-radius-xs: var(--mds-border-radius-xs);    /*  4px */
-    --acf-radius-sm: var(--mds-border-radius-sm);    /*  6px */
-    --acf-radius-md: var(--mds-border-radius-md);    /*  8px */
-    --acf-radius-lg: var(--mds-border-radius-lg);    /* 12px */
-    --acf-radius-xl: var(--mds-border-radius-xl);    /* 16px */
-    --acf-radius-2xl: var(--mds-border-radius-xl);   /* 16px */
+    --acf-radius-xs: 0;    /* 3.4.3: square corners everywhere (circles and pills keep their shape). */
+    --acf-radius-sm: 0;
+    --acf-radius-md: 0;
+    --acf-radius-lg: 0;
+    --acf-radius-xl: 0;
+    --acf-radius-2xl: 0;
     --acf-radius-pill: var(--mds-border-radius-pill);
     --acf-radius-full: 50%;
 
@@ -15122,12 +15122,13 @@ body.format-aicourse.aicourse-hero-collapsed .aicourse-hero-banner.aicourse-hero
    (body.aicourse-player-on .aicourse-player-header), so the two stay level when shut just as
    they do when open. */
 body.aicourse-player-on.aicourse-hero-collapsed .aicourse-player-header {
-    block-size: 0;
+    /* 3.4.3: the course index is shown in full even with the banner collapsed. It used to be shut to
+       nothing so it matched the banner pixel for pixel, which hid the logo, the progress ring and the
+       close button. With no banner to line up with, it takes the height its content needs. */
+    block-size: auto;
     min-block-size: 0;
-    padding-block: 0;
-    border-block: 0;
-    overflow: hidden;
-    visibility: hidden;
+    overflow: visible;
+    visibility: visible;
 }
 
 /* --- The handle ---------------------------------------------------------
@@ -16298,4 +16299,20 @@ body.format-aicourse .acf-cmdialog__tool--ai .acf-cmdialog__label {
    clicked; the link still covers the body. */
 body.format-aicourse .acf-card--section .acf-media:has(.acf-tools) {
     z-index: 5;
+}
+
+/* 3.4.3: the course index and its controls are square, and sit flush against the panel edges. */
+body.format-aicourse .courseindex,
+body.format-aicourse .courseindex-item,
+body.format-aicourse .courseindex-section-title,
+body.format-aicourse .courseindex-link,
+body.aicourse-player-on .courseindex-item.aicourse-player-row,
+.aicourse-player-drawerctl :is(.aicourse-player-close, .drawertoggle, .btn, .btn-icon) {
+    border-radius: 0;
+}
+
+body.aicourse-player-on #theme_boost-drawers-courseindex,
+body.aicourse-player-on #theme_boost-drawers-courseindex .drawercontent {
+    padding: 0;
+    margin: 0;
 }
