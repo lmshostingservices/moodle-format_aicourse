@@ -16361,3 +16361,18 @@ body.aicourse-player-on #theme_boost-drawers-courseindex .drawercontent {
 body.format-aicourse :is(.acf-card, .acf-media, .acf-status, .aicourse-player-row-time, .aicourse-hero-collapse) {
     border-radius: 0;
 }
+
+/* 3.4.6: the course index logo has breathing room: clear of the top bar, sized by height (Jamie, 22 Dec 2026). */
+body.aicourse-player-on .aicourse-player-header {
+    padding-top: 20px !important;
+}
+
+body.aicourse-player-on .aicourse-player-logo,
+body.aicourse-index-merged .aicourse-player-logo {
+    block-size: 38px !important;
+    max-block-size: 38px !important;
+    inline-size: auto !important;
+    max-inline-size: 170px !important;
+    object-fit: contain !important;
+    object-position: left center !important;
+}

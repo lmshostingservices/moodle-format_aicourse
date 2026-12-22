@@ -2,6 +2,10 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [3.4.6] - 2026-12-22
+- The logo at the top of the course index has space above it and a better size, so it no longer touches the top bar.
+- No lesson text, price or data changes.
+
 ## [3.4.5] - 2026-12-22
 - Activity cards, their pictures, the status chips and the time pills are square. Round progress rings, numbers and ticks stay round.
 - No lesson text, price or data changes.
