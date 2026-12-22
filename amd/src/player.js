@@ -22,6 +22,7 @@
  */
 
 import {get_string as getString} from 'core/str';
+import {getCurrentCourseEditor} from 'core_courseformat/courseeditor';
 
 const HEADER_ID = 'aicourse-player-header';
 
@@ -730,6 +731,66 @@ export const readConfig = () => {
 const CI_DRAWER = '#theme_boost-drawers-courseindex';
 
 /**
+ * A "Collapse all / Expand all" toggle for the course index sections.
+ *
+ * 3.4.4: the drawer's own options menu is empty in this layout, so there was no way to fold every
+ * section at once. It goes through the course editor's sectionIndexCollapsed mutation, the same
+ * path the chevrons use, so the index re-renders and the choice is saved with the learner's
+ * preferences. The page on the right is not touched.
+ *
+ * @param {Object} strings Localised labels.
+ * @returns {Element} The button.
+ */
+const buildCollapseAll = (strings) => {
+    const ok = (value, fallback) => (typeof value === 'string' && value.indexOf('[[') !== 0) ? value : fallback;
+    const collapseLabel = ok(strings.collapseall, 'Collapse all');
+    const expandLabel = ok(strings.expandall, 'Expand all');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'aicourse-player-collapseall';
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+        + '<polyline points="7 8 12 3 17 8"></polyline><polyline points="7 16 12 21 17 16"></polyline></svg>';
+
+    const sections = () => {
+        let editor = null;
+        try {
+            editor = getCurrentCourseEditor();
+        } catch (error) {
+            return {editor: null, list: []};
+        }
+        const list = [];
+        if (editor && editor.state && editor.state.section) {
+            editor.state.section.forEach((section) => list.push(section));
+        }
+        return {editor, list};
+    };
+    const label = () => {
+        const {list} = sections();
+        const anyOpen = list.some((section) => !section.indexcollapsed);
+        const text = anyOpen ? collapseLabel : expandLabel;
+        button.setAttribute('aria-label', text);
+        button.setAttribute('title', text);
+        button.dataset.mode = anyOpen ? 'collapse' : 'expand';
+    };
+    button.addEventListener('click', () => {
+        const {editor, list} = sections();
+        if (!editor || !list.length) {
+            return;
+        }
+        const collapse = list.some((section) => !section.indexcollapsed);
+        const ids = list.filter((section) => !!section.indexcollapsed !== collapse).map((section) => section.id);
+        if (ids.length) {
+            editor.dispatch('sectionIndexCollapsed', ids, collapse);
+        }
+        window.setTimeout(label, 400);
+    });
+    label();
+    window.setTimeout(label, 1500);
+    window.setTimeout(label, 4000);
+    return button;
+};
+
+/**
  * Move the drawer's close button and options menu into the brand row.
  *
  * @param {Element} header The plugin's own header block.
@@ -789,6 +850,7 @@ const adoptDrawerControls = (header, strings) => {
     close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
         + '<line x1="18" y1="6" x2="6" y2="18"></line>'
         + '<line x1="6" y1="6" x2="18" y2="18"></line></svg>';
+    slot.appendChild(buildCollapseAll(strings));
     slot.appendChild(close);
 
     brand.appendChild(slot);
@@ -865,7 +927,8 @@ export const init = async(passed) => {
     // class depends on them.
     document.body.classList.add('aicourse-player-on');
 
-    const [home, dashboard, mycourses, navlabel, progress, esttime, done, notdone, requires, closeindex]
+    const [home, dashboard, mycourses, navlabel, progress, esttime, done, notdone, requires, closeindex,
+        collapseall, expandall]
         = await Promise.all([
         getString('player_home', 'format_aicourse'),
         getString('player_dashboard', 'format_aicourse'),
@@ -877,9 +940,11 @@ export const init = async(passed) => {
         getString('player_notdone', 'format_aicourse'),
         getString('player_requires', 'format_aicourse'),
         getString('player_closeindex', 'format_aicourse'),
+        getString('player_collapseall', 'format_aicourse'),
+        getString('player_expandall', 'format_aicourse'),
     ]);
     const strings = {home, dashboard, mycourses, navlabel, progress, esttime, done, notdone, requires,
-        closeindex};
+        closeindex, collapseall, expandall};
 
     if (!document.getElementById(HEADER_ID)) {
         index.parentNode.insertBefore(buildHeader(config, strings), index);

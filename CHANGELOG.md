@@ -2,6 +2,13 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [3.4.4] - 2026-12-22
+
+- A course index section can be folded by hand again, even when its page is showing on the right. The click overlay on the section link was covering the chevron.
+- New Collapse all / Expand all button next to the close button in the course index header. The page on the right stays where it is.
+- Activity card titles are smaller (16 px, was 20 px).
+- No lesson text, price or data changes.
+
 ## [3.4.3] - 2026-12-22
 
 - The course index now shows in full (logo, progress ring, close button) when the banner is collapsed, instead of being shrunk to nothing.
