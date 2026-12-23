@@ -1,0 +1,1 @@
+- 23 Dec 2026: Moodle stylelint (declaration-no-important) failed on the 3.4.6 course-index logo rules; each !important now carries the same stylelint-disable-next-line comment as the rest of styles.css. No visual change, no release.

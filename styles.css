@@ -16364,15 +16364,22 @@ body.format-aicourse :is(.acf-card, .acf-media, .acf-status, .aicourse-player-ro
 
 /* 3.4.6: the course index logo has breathing room: clear of the top bar, sized by height (Jamie, 22 Dec 2026). */
 body.aicourse-player-on .aicourse-player-header {
+    /* stylelint-disable-next-line declaration-no-important -- deliberate: beats the theme's own logo and header sizing. */
     padding-top: 20px !important;
 }
 
 body.aicourse-player-on .aicourse-player-logo,
 body.aicourse-index-merged .aicourse-player-logo {
+    /* stylelint-disable-next-line declaration-no-important -- deliberate: beats the theme's own logo and header sizing. */
     block-size: 38px !important;
+    /* stylelint-disable-next-line declaration-no-important -- deliberate: beats the theme's own logo and header sizing. */
     max-block-size: 38px !important;
+    /* stylelint-disable-next-line declaration-no-important -- deliberate: beats the theme's own logo and header sizing. */
     inline-size: auto !important;
+    /* stylelint-disable-next-line declaration-no-important -- deliberate: beats the theme's own logo and header sizing. */
     max-inline-size: 170px !important;
+    /* stylelint-disable-next-line declaration-no-important -- deliberate: beats the theme's own logo and header sizing. */
     object-fit: contain !important;
+    /* stylelint-disable-next-line declaration-no-important -- deliberate: beats the theme's own logo and header sizing. */
     object-position: left center !important;
 }
