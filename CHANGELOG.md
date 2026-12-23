@@ -2,6 +2,10 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [3.4.7] - 2026-12-23
+- The course index logo's styles now pass Moodle's own code checks. The logo looks the same.
+- No lesson text, price or data changes, and nothing to do after upgrading.
+
 ## [3.4.6] - 2026-12-22
 - The logo at the top of the course index has space above it and a better size, so it no longer touches the top bar.
 - No lesson text, price or data changes.
