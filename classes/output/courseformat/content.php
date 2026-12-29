@@ -388,8 +388,6 @@ class content extends topics_content implements named_templatable, renderable {
                 : null,
             // UX-ACF-EDITBTNS: Card edit buttons - only shown when edit mode is ON.
             'showeditbuttons' => ($isediting && $section->section > 0),
-            'hasicon' => $hasicon,
-            'iconsvg' => $hasicon ? $iconlibrary[$savedicon] : '',
             'hastime' => ($estimatedtime !== ''),
             'estimatedtime' => $estimatedtime,
             'cardlinklabel' => implode(get_string('labelseparator', 'format_aicourse'), $labelparts),

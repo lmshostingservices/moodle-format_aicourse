@@ -1251,11 +1251,9 @@ define(['jquery', 'core/str', 'core/ajax', 'core/notification'], function($, Str
 
             var pickerEl = iconPicker[0];
 
-            // ACF-FIX-2.0 (a11y): label the dialog from its own heading.
-            var $title = iconPicker.find('.aicourse-icon-picker-header h4').first();
-            if ($title.length && !$title.attr('id')) {
-                $title.attr('id', 'aicourse-icon-picker-title');
-            }
+            // ACF-FIX-2.0 (a11y): the dialog is labelled by its own heading, which already
+            // carries id="aicourse-icon-picker-title" in templates/icon_picker.mustache (an <h2>,
+            // matched against aria-labelledby below and at line ~1291) -- nothing to set here.
             // The search field has no visible <label>.
             iconPicker.find('.aicourse-icon-search-input').each(function() {
                 if (!$(this).attr('aria-label')) {
