@@ -2,6 +2,18 @@
 
 All notable changes to this plugin will be documented in this file.
 
+## [3.4.8] - 2026-12-30
+
+Code-quality release: no visible or behavioural changes.
+- Removed a dead accessibility-labelling selector in the course format's JavaScript that could
+  never match (it looked for an `<h4>` the icon picker template has never used), and tidied up
+  the comment explaining why the dialog is already correctly labelled.
+- Removed two unused fields from the section-card data the server builds; nothing in the
+  templates or tests read them, and the actual icon rendering is unaffected.
+- Deleted a leftover template file that nothing in the plugin has included since the 2.5.0 card
+  refactor.
+- No lesson text, price or data changes, and nothing to do after upgrading.
+
 ## [3.4.7] - 2026-12-23
 - The course index logo's styles now pass Moodle's own code checks. The logo looks the same.
 - No lesson text, price or data changes, and nothing to do after upgrading.
